@@ -1,7 +1,7 @@
 /* Service worker: aplikacja działa offline po pierwszym otwarciu.
    Strategia stale-while-revalidate: serwujemy z cache od razu,
    w tle dociągamy świeżą wersję — aktualizacja widoczna przy następnym wejściu. */
-var CACHE = "ceramika-v1";
+var CACHE = "ceramika-v2";
 var PLIKI = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
 
 self.addEventListener("install", function (e) {
