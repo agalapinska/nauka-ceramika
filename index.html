@@ -317,6 +317,36 @@ figure.schemat figcaption{font-size:.78rem;color:var(--md-on-surface-variant);te
 #szFotoPrev span{font-size:.74rem;color:var(--md-on-surface-variant);margin-left:6px}
 .dodaj{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .puste{font-size:.86rem;color:var(--md-on-surface-variant);margin:10px 0 0}
+
+/* ===== kanban, przypomnienia, zajęcia, zlecenia, raporty, briefing ===== */
+.wtog.on{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
+.kanb{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px}
+.kcol{background:var(--md-surface-container-low);padding:10px;border-radius:12px;min-height:60px}
+.kcol h4{margin:0 0 8px;font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--md-on-surface-variant);font-weight:600}
+.kcard{background:var(--md-surface-container-lowest);border:1px solid var(--md-outline-variant);padding:8px 10px;margin-bottom:8px;font-size:.85rem;border-radius:10px}
+.kcard .ttyp{margin-right:6px}
+.kmv{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.kmv button{font:inherit;font-size:.74rem;padding:2px 10px;border:1px solid var(--md-outline-variant);background:var(--md-surface-container-low);cursor:pointer;border-radius:8px}
+.kmv button:hover{background:var(--md-surface-container-high)}
+.pplic{font-size:.76rem;font-weight:600;color:var(--md-tertiary);white-space:nowrap}
+.pplic.pilne{color:#BA1A1A}
+.zaj{border:1px solid var(--md-outline-variant);background:var(--md-surface-container-lowest);padding:12px 14px;margin-top:12px;border-radius:12px}
+.zaj.editing{outline:2px solid var(--md-primary)}
+.zaj-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.zaj-h b{font-size:.98rem}
+.zaj table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.85rem}
+.zaj td,.zaj th{padding:5px 8px;border-bottom:1px solid var(--md-outline-variant);text-align:left}
+.zaj th{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--md-on-surface-variant);font-weight:600}
+.zlbar{background:var(--md-surface-container-highest);height:8px;border-radius:4px;overflow:hidden;min-width:90px}
+.zlbar i{display:block;height:100%;background:var(--md-primary);border-radius:4px;transition:width .3s}
+.kartrow td{background:var(--md-surface-container-low);font-size:.84rem}
+.kartrow ul{margin:6px 0;padding-left:18px}
+.brf li{display:flex;gap:9px;align-items:flex-start;border-bottom:1px solid var(--md-outline-variant);padding:7px 0;font-size:.88rem}
+.brf li:last-child{border-bottom:none}
+.saldo-m{color:#BA1A1A;font-weight:600}
+.saldo-p{color:#4c7a34;font-weight:600}
+.salbtn{font:inherit;font-size:.72rem;padding:1px 7px;border:1px solid var(--md-outline-variant);background:var(--md-surface-container-low);cursor:pointer;border-radius:8px;margin-left:4px}
+.salbtn:hover{background:var(--md-surface-container-high)}
 .anuluj{margin-left:2px}
 /* źródła */
 .zr{list-style:none;margin:8px 0 0;padding:0}
@@ -1669,6 +1699,12 @@ footer .kbtn.alt{font-size:.8rem;padding:6px 14px}
 
 <div class="dashg">
 
+<div class="box"><h2>🌅 Briefing dnia</h2>
+<p style="font-size:.85rem;color:var(--mut);margin:0 0 4px">Najpilniejsze sprawy z całej pracowni, zebrane w jedno miejsce.</p>
+<ul class="todo brf" id="brfLista"></ul>
+<p class="puste" id="brfBrak">Spokojny dzień — nic pilnego 🎉</p>
+<button class="goto" id="brfGo" style="margin-top:8px">→ otwórz Moją pracownię</button></div>
+
 <div class="box"><h2>📦 Do zrobienia</h2>
 <ul class="todo" id="tdPrev"></ul>
 <p class="puste" id="tdPrevB">Nic do zrobienia 🎉</p>
@@ -2080,14 +2116,65 @@ footer .kbtn.alt{font-size:.8rem;padding:6px 14px}
 </div>
 
 <div class="box"><h2>📦 Zamówienia i do zrobienia</h2>
-<p style="font-size:.85rem;color:var(--mut);margin:0">Wysyłki, produkty, wypały, zakupy — odhaczaj zrobione.</p>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+<p style="font-size:.85rem;color:var(--mut);margin:0;flex:1 1 200px">Wysyłki, produkty, wypały, zakupy — odhaczaj zrobione albo przeciągnij przez kolumny kanbanu.</p>
+<span><button class="kbtn alt wtog on" id="tdWLista" type="button">Lista</button> <button class="kbtn alt wtog" id="tdWKanb" type="button">Kanban</button></span>
+</div>
 <ul class="todo" id="tdLista"></ul>
 <p class="puste" id="tdBrak">Pusto — dodaj pierwsze zadanie.</p>
+<div class="kanb" id="tdKanb" style="display:none"></div>
 <div class="dodaj">
 <select id="tdTyp"><option>Produkt</option><option>Wysyłka</option><option>Wypał</option><option>Kupno</option><option>Inne</option></select>
 <select id="tdKlient"><option value="">— klient —</option></select>
 <input type="text" id="tdTekst" placeholder="np. 6 kubków dla p. Anny do 20.08" style="flex:1 1 160px">
 <button class="kbtn" id="tdDodaj">Dodaj</button>
+</div></div>
+
+<div class="box"><h2>⏰ Przypomnienia</h2>
+<p style="font-size:.85rem;color:var(--mut);margin:0">Z terminem i licznikiem — np. „Piec — sprawdź wypał” za 7 godzin. To przypomnienie w aplikacji, nie sterowanie sprzętem.</p>
+<ul class="todo" id="ppLista"></ul>
+<p class="puste" id="ppBrak">Brak przypomnień.</p>
+<div class="dodaj">
+<input type="text" id="ppTekst" placeholder="np. Piec — sprawdź stan wypału" style="flex:1 1 220px">
+<input type="datetime-local" id="ppKiedy">
+<button class="kbtn" id="ppDodaj">Dodaj</button>
+</div></div>
+
+<div class="box"><h2>🗓️ Zajęcia i warsztaty</h2>
+<p style="font-size:.85rem;color:var(--mut);margin:0">Prowadzisz warsztaty? Zapisuj terminy, limit miejsc, uczestników, obecność i wpłaty — wpłaty wpadają do Raportów.</p>
+<div id="zjLista"></div>
+<p class="puste" id="zjBrak">Brak zaplanowanych zajęć.</p>
+<div class="dodaj">
+<input type="text" id="zjNazwa" placeholder="np. Toczenie na kole" style="flex:1 1 200px">
+<input type="datetime-local" id="zjKiedy">
+<input type="number" id="zjLimit" placeholder="limit miejsc" min="1" style="flex:0 1 120px">
+<input type="number" id="zjCena" placeholder="cena zł/os." min="0" step="0.01" style="flex:0 1 120px">
+<button class="kbtn" id="zjDodaj">Dodaj zajęcia</button>
+</div></div>
+
+<div class="box"><h2>🛍️ Produkty i sprzedaż</h2>
+<p style="font-size:.85rem;color:var(--mut);margin:0">Twój mały katalog. Sprzedałaś coś? Klik „sprzedana 1” — stan zejdzie, a kwota trafi do Raportów.</p>
+<div class="tscroll"><table class="prtab"><thead><tr><th>Produkt</th><th style="width:110px">Cena</th><th style="width:90px">Stan</th><th style="width:130px"></th><th style="width:86px"></th></tr></thead>
+<tbody id="pdTab"></tbody></table></div>
+<p class="puste" id="pdBrak">Brak produktów w katalogu.</p>
+<div class="dodaj">
+<input type="text" id="pdNazwa" placeholder="np. Kubek szkliwiony błękit" style="flex:1 1 220px">
+<input type="number" id="pdCena" placeholder="cena zł" min="0" step="0.01" style="flex:0 1 110px">
+<input type="number" id="pdStan" placeholder="szt. na stanie" min="0" style="flex:0 1 130px">
+<button class="kbtn" id="pdDodaj">Dodaj produkt</button>
+</div></div>
+
+<div class="box"><h2>🏭 Zlecenia</h2>
+<p style="font-size:.85rem;color:var(--mut);margin:0">Większe zamówienia na sztuki (np. „30 kubków z logo”). Dopisuj zrobione sztuki i patrz, jak rośnie pasek postępu.</p>
+<div class="tscroll"><table class="prtab"><thead><tr><th>Zlecenie</th><th style="width:140px">Klient</th><th style="width:120px">Termin</th><th style="width:220px">Postęp</th><th style="width:140px"></th><th style="width:86px"></th></tr></thead>
+<tbody id="zlcTab"></tbody></table></div>
+<p class="puste" id="zlcBrak">Brak zleceń.</p>
+<div class="dodaj">
+<input type="text" id="zlcNazwa" placeholder="np. 30 kubków z logo" style="flex:1 1 200px">
+<select id="zlcKlient"><option value="">— klient —</option></select>
+<input type="number" id="zlcIle" placeholder="liczba sztuk" min="1" style="flex:0 1 120px">
+<input type="date" id="zlcTermin">
+<button class="kbtn" id="zlcDodaj">Dodaj zlecenie</button>
 </div></div>
 
 <div class="box">
@@ -2175,7 +2262,8 @@ footer .kbtn.alt{font-size:.8rem;padding:6px 14px}
 
 <div class="box">
 <h2>👥 Klienci</h2>
-<div class="tscroll"><table class="prtab"><thead><tr><th>Klient</th><th style="width:180px">Mail</th><th style="width:130px">Telefon</th><th style="width:110px">Link</th><th>Komentarz</th><th style="width:86px"></th></tr></thead>
+<p style="font-size:.85rem;color:var(--mut);margin:0">📋 otwiera kartotekę klienta (historia zadań, zajęć i zleceń). Saldo to przedpłaty/zaległości — np. opłacona z góry glina.</p>
+<div class="tscroll"><table class="prtab"><thead><tr><th>Klient</th><th style="width:170px">Mail</th><th style="width:120px">Telefon</th><th style="width:90px">Link</th><th style="width:130px">Saldo</th><th>Komentarz</th><th style="width:118px"></th></tr></thead>
 <tbody id="prKlienci"></tbody></table></div>
 <p class="puste" id="prKlienciB">Brak klientów w kartotece.</p>
 <div class="dodaj">
@@ -2186,6 +2274,21 @@ footer .kbtn.alt{font-size:.8rem;padding:6px 14px}
 <input type="text" id="klKom" placeholder="Komentarz" style="flex:1 1 180px">
 <button class="kbtn" id="klDodaj">Dodaj klienta</button>
 </div>
+</div>
+
+<div class="box"><h2>📊 Raporty</h2>
+<p style="font-size:.85rem;color:var(--mut);margin:0">Przychody ze sprzedaży produktów i opłaconych zajęć w wybranym miesiącu. Eksport CSV otworzysz w Excelu — w sam raz dla księgowej.</p>
+<div class="dodaj">
+<input type="month" id="rapMies">
+<button class="kbtn alt" id="rapCSV">⬇ Eksport CSV dla księgowej</button>
+</div>
+<div class="met" id="rapMet" style="margin-top:14px">
+<div><b id="rapSprz">0 zł</b><span>sprzedaż produktów</span></div>
+<div><b id="rapZaj">0 zł</b><span>wpłaty za zajęcia</span></div>
+<div><b id="rapRazem">0 zł</b><span>razem</span></div>
+<div><b id="rapObl">—</b><span>obłożenie zajęć</span></div>
+</div>
+<p class="puste" id="rapBrak" style="display:none">Brak przychodów w tym miesiącu.</p>
 </div>
 </section>
 
@@ -2520,6 +2623,10 @@ function delBtn(i){return'<td class="akc"><button class="kbtn ed" data-i="'+i+'"
 function rerenderSec(sec){
  if(sec==="klienci"&&typeof klRender==="function")klRender();
  else if(sec==="todo"&&typeof tdRender==="function")tdRender();
+ else if(sec==="zajecia"&&typeof zjRender==="function")zjRender();
+ else if(sec==="produkty"&&typeof pdRender==="function")pdRender();
+ else if(sec==="zlecenia"&&typeof zlcRender==="function")zlcRender();
+ else if(sec==="przyp"&&typeof ppRender==="function")ppRender();
  else if(typeof pracRender==="function")pracRender();
 }
 function trybEdycji(btnId,sec,on){
@@ -2534,14 +2641,14 @@ function trybEdycji(btnId,sec,on){
  }
  rerenderSec(sec);
 }
-["prDodaj","maDodaj","szDodaj","wyDodaj","klDodaj","tdDodaj","suDodaj"].forEach(function(id){
+["prDodaj","maDodaj","szDodaj","wyDodaj","klDodaj","tdDodaj","suDodaj","zjDodaj","pdDodaj","zlcDodaj","ppDodaj"].forEach(function(id){
  var b=document.getElementById(id);if(!b)return;
  b.dataset.orig=b.textContent;
  var c=document.createElement("button");
  c.className="kbtn alt anuluj";c.textContent="Anuluj edycję";c.style.display="none";c.type="button";
  b.parentNode.insertBefore(c,b.nextSibling);
  b._cancel=c;
- var SEKCJE={prDodaj:"prace",maDodaj:"masy",szDodaj:"szkliwa",wyDodaj:"wypaly",klDodaj:"klienci",tdDodaj:"todo",suDodaj:"surowce"};
+ var SEKCJE={prDodaj:"prace",maDodaj:"masy",szDodaj:"szkliwa",wyDodaj:"wypaly",klDodaj:"klienci",tdDodaj:"todo",suDodaj:"surowce",zjDodaj:"zajecia",pdDodaj:"produkty",zlcDodaj:"zlecenia",ppDodaj:"przyp"};
  c.addEventListener("click",function(){
   trybEdycji(id,SEKCJE[id],false);
   if(id==="szDodaj"&&typeof resetSzForm==="function")resetSzForm();
@@ -2952,18 +3059,48 @@ if(cKw){[cKw,cH,cDuty,cPln].forEach(function(x){x.addEventListener("input",cCalc
 
 /* ===== klienci ===== */
 st.prac.klienci=st.prac.klienci||[];
+var kartOtwarta=null;
+function kartoteka(k){
+ var n=k.n,out="";
+ var zad=st.todo.filter(function(t){return t.k===n});
+ var zaj=[];(st.prac.zajecia||[]).forEach(function(z){(z.ucz||[]).forEach(function(u){if(u.n===n)zaj.push({z:z,u:u})})});
+ var zlc=(st.prac.zlecenia||[]).filter(function(z){return z.k===n});
+ out+="<b>📋 Kartoteka: "+esc(n)+"</b>";
+ out+="<ul>";
+ out+="<li><b>Zadania ("+zad.length+"):</b> "+(zad.length?zad.map(function(t){return esc(t.t)+" — "+esc(t.x)+(t.done?" ✓":"")}).join("; "):"brak")+"</li>";
+ out+="<li><b>Zajęcia ("+zaj.length+"):</b> "+(zaj.length?zaj.map(function(p){return esc(p.z.n)+" ("+esc((p.z.data||"").replace("T"," ")||"bez daty")+")"+(p.u.ob?" · obecność ✓":"")+(p.u.op?" · opłacone ✓":" · <b>nieopłacone</b>")}).join("; "):"brak")+"</li>";
+ out+="<li><b>Zlecenia ("+zlc.length+"):</b> "+(zlc.length?zlc.map(function(z){return esc(z.n)+" — "+(z.zrob||0)+"/"+z.ile+" szt."}).join("; "):"brak")+"</li>";
+ out+="</ul>";
+ return out;
+}
 function klRender(){
  document.getElementById("prKlienci").innerHTML=st.prac.klienci.map(function(k,i){
-  return"<tr"+(EDITS.klienci===i?' class="editing"':"")+"><td>"+esc(k.n)+"</td><td>"+(k.m?'<a href="mailto:'+esc(k.m)+'">'+esc(k.m)+"</a>":"—")+"</td><td>"+esc(k.t||"—")+"</td>"+
-  "<td>"+(k.l?'<a href="'+esc(/^https?:\/\//.test(k.l)?k.l:"https://"+k.l)+'" target="_blank" rel="noopener">otwórz</a>':"—")+"</td><td>"+esc(k.k||"")+"</td>"+delBtn(i)+"</tr>";
+  var s=+k.saldo||0;
+  var sHtml='<span class="'+(s<0?"saldo-m":s>0?"saldo-p":"")+'">'+s.toFixed(2)+' zł</span><button class="salbtn" data-i="'+i+'" data-d="1" title="dopisz wpłatę">＋</button><button class="salbtn" data-i="'+i+'" data-d="-1" title="odejmij / zaległość">－</button>';
+  var w="<tr"+(EDITS.klienci===i?' class="editing"':"")+"><td>"+esc(k.n)+"</td><td>"+(k.m?'<a href="mailto:'+esc(k.m)+'">'+esc(k.m)+"</a>":"—")+"</td><td>"+esc(k.t||"—")+"</td>"+
+  "<td>"+(k.l?'<a href="'+esc(/^https?:\/\//.test(k.l)?k.l:"https://"+k.l)+'" target="_blank" rel="noopener">otwórz</a>':"—")+"</td><td>"+sHtml+"</td><td>"+esc(k.k||"")+"</td>"+
+  '<td class="akc"><button class="kbtn kart" data-i="'+i+'" title="kartoteka">📋</button><button class="kbtn ed" data-i="'+i+'" title="edytuj">✎</button><button class="kbtn del" data-i="'+i+'" title="usuń">✕</button></td></tr>';
+  if(kartOtwarta===i)w+='<tr class="kartrow"><td colspan="7">'+kartoteka(k)+"</td></tr>";
+  return w;
  }).join("");
  document.getElementById("prKlienciB").style.display=st.prac.klienci.length?"none":"block";
 }
 document.getElementById("prKlienci").addEventListener("click",function(e){
  var d=e.target.closest("button.del");
  if(d){if(!confirm("Usunąć tego klienta z kartoteki?"))return;
-  st.prac.klienci.splice(+d.dataset.i,1);
+  st.prac.klienci.splice(+d.dataset.i,1);kartOtwarta=null;
   if(EDITS.klienci!=null)trybEdycji("klDodaj","klienci",false);
+  save(st);klRender();return}
+ var kt=e.target.closest("button.kart");
+ if(kt){kartOtwarta=(kartOtwarta===+kt.dataset.i)?null:+kt.dataset.i;klRender();return}
+ var sb=e.target.closest("button.salbtn");
+ if(sb){
+  var kw=prompt(sb.dataset.d==="1"?"Kwota wpłaty (zł):":"Kwota do odjęcia (zł):","");
+  if(kw===null)return;
+  kw=parseFloat(String(kw).replace(",","."));
+  if(isNaN(kw)||kw<=0){alert("Podaj kwotę większą od zera.");return}
+  var kl=st.prac.klienci[+sb.dataset.i];
+  kl.saldo=(+kl.saldo||0)+(sb.dataset.d==="1"?kw:-kw);
   save(st);klRender();return}
  var ed=e.target.closest("button.ed");
  if(ed){var r=st.prac.klienci[+ed.dataset.i];
@@ -2977,10 +3114,11 @@ document.getElementById("klDodaj").addEventListener("click",function(){
  var rek={n:n.value.trim(),m:document.getElementById("klMail").value.trim(),
   t:document.getElementById("klTel").value.trim(),l:document.getElementById("klLink").value.trim(),
   k:document.getElementById("klKom").value.trim()};
- if(EDITS.klienci!=null){st.prac.klienci[EDITS.klienci]=rek;trybEdycji("klDodaj","klienci",false)}
- else st.prac.klienci.push(rek);
+ if(EDITS.klienci!=null){rek.saldo=+st.prac.klienci[EDITS.klienci].saldo||0;st.prac.klienci[EDITS.klienci]=rek;trybEdycji("klDodaj","klienci",false)}
+ else{rek.saldo=0;st.prac.klienci.push(rek)}
  ["klImie","klMail","klTel","klLink","klKom"].forEach(function(id){document.getElementById(id).value=""});
  save(st);klRender();tdKlientFill();
+ if(typeof zlcKlientFill==="function")zlcKlientFill();
 });
 function tdKlientFill(){
  var sel=document.getElementById("tdKlient");if(!sel)return;
@@ -3009,9 +3147,15 @@ function tdRender(){
   prev.innerHTML=otwarte.slice(0,5).map(function(i){return tdItem(st.todo[i],i,false)}).join("");
   document.getElementById("tdPrevB").style.display=otwarte.length?"none":"block";
  }
+ if(typeof kanbRender==="function")kanbRender();
+ if(typeof brfRender==="function")brfRender();
 }
 function tdToggle(e){
- if(e.target.matches("input[type=checkbox]")){st.todo[+e.target.dataset.i].done=e.target.checked;save(st);tdRender()}
+ if(e.target.matches("input[type=checkbox]")){
+  var t=st.todo[+e.target.dataset.i];
+  t.done=e.target.checked;
+  t.s=t.done?"zr":(t.s==="zr"?"td":(t.s||"td"));
+  save(st);tdRender()}
 }
 document.getElementById("tdLista").addEventListener("click",function(e){
  if(e.target.matches("button.edt")){
@@ -3042,6 +3186,307 @@ document.getElementById("tdDodaj").addEventListener("click",function(){
  x.value="";if(sel)sel.value="";save(st);tdRender();
 });
 tdRender();
+
+/* ===== kanban zadań ===== */
+function tdStat(t){return t.s||(t.done?"zr":"td")}
+function kanbRender(){
+ var el=document.getElementById("tdKanb");if(!el)return;
+ var KS=["td","wt","zr"],KN={td:"Do zrobienia",wt:"W toku",zr:"Zrobione"};
+ el.innerHTML=KS.map(function(kol){
+  var karty=st.todo.map(function(t,i){return{t:t,i:i}}).filter(function(p){return tdStat(p.t)===kol});
+  return '<div class="kcol"><h4>'+KN[kol]+" · "+karty.length+"</h4>"+karty.map(function(p){
+   var t=p.t,ki=KS.indexOf(kol);
+   return '<div class="kcard"><span class="ttyp" style="background:'+(TTYP[t.t]||"#8d5f8c")+'">'+esc(t.t)+"</span>"+esc(t.x)+(t.k?' <i style="font-style:normal;color:var(--mut);font-size:.78rem">· '+esc(t.k)+"</i>":"")+
+   '<div class="kmv">'+(ki>0?'<button type="button" data-i="'+p.i+'" data-mv="-1">◀ '+KN[KS[ki-1]]+"</button>":"")+
+   (ki<2?'<button type="button" data-i="'+p.i+'" data-mv="1">'+KN[KS[ki+1]]+" ▶</button>":"")+"</div></div>";
+  }).join("")+"</div>";
+ }).join("");
+}
+document.getElementById("tdKanb").addEventListener("click",function(e){
+ var b=e.target.closest("button[data-mv]");if(!b)return;
+ var KS=["td","wt","zr"];
+ var t=st.todo[+b.dataset.i],idx=KS.indexOf(tdStat(t))+(+b.dataset.mv);
+ t.s=KS[Math.max(0,Math.min(2,idx))];t.done=t.s==="zr";
+ save(st);tdRender();
+});
+function tdWidok(w){
+ st.tdWidok=w;save(st);
+ document.getElementById("tdLista").style.display=w==="kanb"?"none":"";
+ document.getElementById("tdKanb").style.display=w==="kanb"?"":"none";
+ document.getElementById("tdWLista").classList.toggle("on",w!=="kanb");
+ document.getElementById("tdWKanb").classList.toggle("on",w==="kanb");
+}
+document.getElementById("tdWLista").addEventListener("click",function(){tdWidok("lista")});
+document.getElementById("tdWKanb").addEventListener("click",function(){tdWidok("kanb")});
+if(st.tdWidok==="kanb")tdWidok("kanb");
+
+/* ===== przypomnienia z licznikiem ===== */
+st.przyp=st.przyp||[];
+function ppLicznik(ts){
+ var d=ts-Date.now();
+ if(d<=0)return '<span class="pplic pilne">⚠ minęło ('+fmtD(ts)+')</span>';
+ var min=Math.round(d/60000);
+ var txt=min<60?("za "+min+" min"):min<2880?("za "+Math.round(min/60)+" godz."):("za "+Math.round(min/1440)+" dni");
+ return '<span class="pplic'+(d<10800000?" pilne":"")+'">⏳ '+txt+"</span>";
+}
+function ppRender(){
+ var el=document.getElementById("ppLista");if(!el)return;
+ var kop=st.przyp.map(function(p,i){return{p:p,i:i}}).sort(function(a,b){return(a.p.done-b.p.done)||(a.p.ts-b.p.ts)});
+ el.innerHTML=kop.map(function(x){
+  var p=x.p;
+  return '<li class="'+(p.done?"done":"")+(EDITS.przyp===x.i?" editing":"")+'"><input type="checkbox" data-i="'+x.i+'"'+(p.done?" checked":"")+'><span class="tx">'+esc(p.x)+"</span>"+(p.done?"":ppLicznik(p.ts))+'<button class="x edt" data-i="'+x.i+'" title="edytuj">✎</button><button class="x" data-i="'+x.i+'" title="usuń">✕</button></li>';
+ }).join("");
+ document.getElementById("ppBrak").style.display=st.przyp.length?"none":"block";
+ brfRender();
+}
+document.getElementById("ppLista").addEventListener("click",function(e){
+ if(e.target.matches("input[type=checkbox]")){st.przyp[+e.target.dataset.i].done=e.target.checked;save(st);ppRender();return}
+ if(e.target.matches("button.edt")){
+  var r=st.przyp[+e.target.dataset.i];
+  document.getElementById("ppTekst").value=r.x;
+  document.getElementById("ppKiedy").value=r.ts?new Date(r.ts-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16):"";
+  EDITS.przyp=+e.target.dataset.i;trybEdycji("ppDodaj","przyp",true);return}
+ if(e.target.matches("button.x")){
+  if(!confirm("Usunąć to przypomnienie?"))return;
+  st.przyp.splice(+e.target.dataset.i,1);
+  if(EDITS.przyp!=null)trybEdycji("ppDodaj","przyp",false);
+  save(st);ppRender()}
+});
+document.getElementById("ppDodaj").addEventListener("click",function(){
+ var x=document.getElementById("ppTekst"),k=document.getElementById("ppKiedy");
+ if(!x.value.trim())return;
+ if(!k.value){alert("Ustaw termin przypomnienia.");return}
+ var rek={x:x.value.trim(),ts:new Date(k.value).getTime(),done:false};
+ if(EDITS.przyp!=null){rek.done=st.przyp[EDITS.przyp].done;st.przyp[EDITS.przyp]=rek;trybEdycji("ppDodaj","przyp",false)}
+ else st.przyp.push(rek);
+ x.value="";k.value="";save(st);ppRender();
+});
+
+/* ===== zajęcia i warsztaty (zapisy, obecność, wpłaty) ===== */
+st.prac.zajecia=st.prac.zajecia||[];
+function zjRender(){
+ var el=document.getElementById("zjLista");if(!el)return;
+ var zs=st.prac.zajecia;
+ zs.sort(function(a,b){return(a.data||"").localeCompare(b.data||"")});
+ el.innerHTML=zs.map(function(z,i){
+  var ucz=z.ucz||[],wolne=Math.max(0,(+z.limit||0)-ucz.length);
+  var wiersze=ucz.map(function(u,j){
+   return "<tr><td>"+esc(u.n)+'</td><td><label style="font-weight:400"><input type="checkbox" class="zjOb" data-z="'+i+'" data-u="'+j+'"'+(u.ob?" checked":"")+"> obecność</label></td>"+
+   '<td><label style="font-weight:400"><input type="checkbox" class="zjOp" data-z="'+i+'" data-u="'+j+'"'+(u.op?" checked":"")+"> opłacone</label></td>"+
+   '<td class="akc"><button class="kbtn del zjDelU" data-z="'+i+'" data-u="'+j+'" title="wypisz">✕</button></td></tr>';
+  }).join("");
+  return '<div class="zaj'+(EDITS.zajecia===i?" editing":"")+'"><div class="zaj-h"><b>'+esc(z.n)+'</b><span class="czas">🗓 '+esc(z.data?z.data.replace("T"," "):"termin nieustalony")+"</span>"+(+z.cena?'<span class="czas">'+(+z.cena).toFixed(2)+" zł/os.</span>":"")+
+  (z.limit?'<span class="najbl-b">'+wolne+" wolnych / "+z.limit+"</span>":"")+
+  '<span style="margin-left:auto;white-space:nowrap"><button class="kbtn ed zjEd" data-i="'+i+'" title="edytuj">✎</button><button class="kbtn del zjDel" data-i="'+i+'" title="usuń">✕</button></span></div>'+
+  (wiersze?'<div class="tscroll"><table><tr><th>uczestnik</th><th>obecność</th><th>płatność</th><th></th></tr>'+wiersze+"</table></div>":'<p class="puste">Nikt się jeszcze nie zapisał.</p>')+
+  '<div class="dodaj"><select class="zjSel" data-z="'+i+'"><option value="">— klient z kartoteki —</option>'+st.prac.klienci.map(function(k){return"<option>"+esc(k.n)+"</option>"}).join("")+"</select>"+
+  '<input type="text" class="zjIn" data-z="'+i+'" placeholder="…albo wpisz imię i nazwisko" style="flex:1 1 180px"><button class="kbtn alt zjAdd" data-z="'+i+'" type="button">+ zapisz uczestnika</button></div></div>';
+ }).join("");
+ document.getElementById("zjBrak").style.display=zs.length?"none":"block";
+ rapRender();brfRender();
+}
+document.getElementById("zjLista").addEventListener("click",function(e){
+ var del=e.target.closest("button.zjDel");
+ if(del){if(!confirm("Usunąć te zajęcia razem z listą uczestników?"))return;
+  st.prac.zajecia.splice(+del.dataset.i,1);
+  if(EDITS.zajecia!=null)trybEdycji("zjDodaj","zajecia",false);
+  save(st);zjRender();return}
+ var ed=e.target.closest("button.zjEd");
+ if(ed){var r=st.prac.zajecia[+ed.dataset.i];
+  document.getElementById("zjNazwa").value=r.n;document.getElementById("zjKiedy").value=r.data||"";
+  document.getElementById("zjLimit").value=r.limit||"";document.getElementById("zjCena").value=r.cena||"";
+  EDITS.zajecia=+ed.dataset.i;trybEdycji("zjDodaj","zajecia",true);return}
+ var du=e.target.closest("button.zjDelU");
+ if(du){if(!confirm("Wypisać uczestnika?"))return;
+  st.prac.zajecia[+du.dataset.z].ucz.splice(+du.dataset.u,1);save(st);zjRender();return}
+ var ad=e.target.closest("button.zjAdd");
+ if(ad){
+  var i=+ad.dataset.z,z=st.prac.zajecia[i];
+  var sel=document.querySelector('.zjSel[data-z="'+i+'"]'),inp=document.querySelector('.zjIn[data-z="'+i+'"]');
+  var n=(inp.value.trim()||sel.value).trim();
+  if(!n){alert("Wybierz klienta z listy albo wpisz imię.");return}
+  z.ucz=z.ucz||[];
+  if(z.limit&&z.ucz.length>=+z.limit){alert("Brak wolnych miejsc na tych zajęciach.");return}
+  z.ucz.push({n:n,ob:false,op:false});
+  save(st);zjRender()}
+});
+document.getElementById("zjLista").addEventListener("change",function(e){
+ var t=e.target;
+ if(t.matches("input.zjOb")||t.matches("input.zjOp")){
+  var u=st.prac.zajecia[+t.dataset.z].ucz[+t.dataset.u];
+  if(t.classList.contains("zjOb"))u.ob=t.checked;else u.op=t.checked;
+  save(st);rapRender();brfRender();
+ }
+});
+document.getElementById("zjDodaj").addEventListener("click",function(){
+ var n=document.getElementById("zjNazwa");if(!n.value.trim())return;
+ var rek={n:n.value.trim(),data:document.getElementById("zjKiedy").value,limit:+document.getElementById("zjLimit").value||0,cena:+document.getElementById("zjCena").value||0,ucz:[]};
+ if(EDITS.zajecia!=null){rek.ucz=st.prac.zajecia[EDITS.zajecia].ucz||[];st.prac.zajecia[EDITS.zajecia]=rek;trybEdycji("zjDodaj","zajecia",false)}
+ else st.prac.zajecia.push(rek);
+ n.value="";document.getElementById("zjKiedy").value="";document.getElementById("zjLimit").value="";document.getElementById("zjCena").value="";
+ save(st);zjRender();
+});
+
+/* ===== produkty i sprzedaż ===== */
+st.prac.produkty=st.prac.produkty||[];
+st.sprzedaze=st.sprzedaze||[];
+function pdRender(){
+ var el=document.getElementById("pdTab");if(!el)return;
+ el.innerHTML=st.prac.produkty.map(function(p,i){
+  return "<tr"+(EDITS.produkty===i?' class="editing"':"")+"><td>"+esc(p.n)+"</td><td>"+(+p.cena||0).toFixed(2)+" zł</td><td>"+(p.stan||0)+" szt.</td>"+
+  '<td><button class="kbtn alt pdSprz" data-i="'+i+'"'+((p.stan||0)<=0?" disabled":"")+">🛒 sprzedana 1</button></td>"+delBtn(i)+"</tr>";
+ }).join("");
+ document.getElementById("pdBrak").style.display=st.prac.produkty.length?"none":"block";
+ rapRender();
+}
+document.getElementById("pdTab").addEventListener("click",function(e){
+ var sp=e.target.closest("button.pdSprz");
+ if(sp){var p=st.prac.produkty[+sp.dataset.i];
+  if((p.stan||0)<=0)return;
+  p.stan=(p.stan||0)-1;
+  st.sprzedaze.push({p:p.n,cena:+p.cena||0,ts:Date.now()});
+  save(st);pdRender();return}
+ var d=e.target.closest("button.del");
+ if(d){if(!confirm("Usunąć ten produkt? (zapisana sprzedaż zostaje w raportach)"))return;
+  st.prac.produkty.splice(+d.dataset.i,1);
+  if(EDITS.produkty!=null)trybEdycji("pdDodaj","produkty",false);
+  save(st);pdRender();return}
+ var ed=e.target.closest("button.ed");
+ if(ed){var r=st.prac.produkty[+ed.dataset.i];
+  document.getElementById("pdNazwa").value=r.n;document.getElementById("pdCena").value=r.cena;document.getElementById("pdStan").value=r.stan;
+  EDITS.produkty=+ed.dataset.i;trybEdycji("pdDodaj","produkty",true)}
+});
+document.getElementById("pdDodaj").addEventListener("click",function(){
+ var n=document.getElementById("pdNazwa");if(!n.value.trim())return;
+ var rek={n:n.value.trim(),cena:+document.getElementById("pdCena").value||0,stan:Math.max(0,Math.round(+document.getElementById("pdStan").value||0))};
+ if(EDITS.produkty!=null){st.prac.produkty[EDITS.produkty]=rek;trybEdycji("pdDodaj","produkty",false)}
+ else st.prac.produkty.push(rek);
+ n.value="";document.getElementById("pdCena").value="";document.getElementById("pdStan").value="";
+ save(st);pdRender();
+});
+
+/* ===== zlecenia produkcyjne z postępem ===== */
+st.prac.zlecenia=st.prac.zlecenia||[];
+function zlcKlientFill(){
+ var sel=document.getElementById("zlcKlient");if(!sel)return;
+ var v=sel.value;
+ sel.innerHTML='<option value="">— klient (opcjonalnie) —</option>'+st.prac.klienci.map(function(k){return"<option>"+esc(k.n)+"</option>"}).join("");
+ sel.value=v;
+}
+function zlcRender(){
+ var el=document.getElementById("zlcTab");if(!el)return;
+ el.innerHTML=st.prac.zlecenia.map(function(z,i){
+  var zrob=Math.min(z.zrob||0,z.ile),proc=z.ile?Math.round(100*zrob/z.ile):0,got=zrob>=z.ile;
+  return "<tr"+(EDITS.zlecenia===i?' class="editing"':"")+"><td>"+esc(z.n)+(got?' <span class="najbl-b">gotowe ✓</span>':"")+"</td><td>"+esc(z.k||"—")+"</td><td>"+esc(z.termin||"—")+"</td>"+
+  '<td><div class="zlbar"><i style="width:'+proc+'%"></i></div><div class="odkiedy">'+zrob+" / "+z.ile+" szt. ("+proc+"%)</div></td>"+
+  "<td>"+(got?"":'<button class="kbtn alt zlcPlus" data-i="'+i+'">+ dopisz szt.</button>')+"</td>"+delBtn(i)+"</tr>";
+ }).join("");
+ document.getElementById("zlcBrak").style.display=st.prac.zlecenia.length?"none":"block";
+ brfRender();
+}
+document.getElementById("zlcTab").addEventListener("click",function(e){
+ var pl=e.target.closest("button.zlcPlus");
+ if(pl){var z=st.prac.zlecenia[+pl.dataset.i];
+  var ile=prompt("Ile sztuk dopisać do „"+z.n+"”? (zrobione: "+(z.zrob||0)+" / "+z.ile+")","1");
+  if(ile===null)return;
+  ile=Math.round(+String(ile).replace(",","."));
+  if(!ile||ile<=0){alert("Podaj dodatnią liczbę sztuk.");return}
+  z.zrob=Math.min(z.ile,(z.zrob||0)+ile);
+  save(st);zlcRender();return}
+ var d=e.target.closest("button.del");
+ if(d){if(!confirm("Usunąć to zlecenie?"))return;
+  st.prac.zlecenia.splice(+d.dataset.i,1);
+  if(EDITS.zlecenia!=null)trybEdycji("zlcDodaj","zlecenia",false);
+  save(st);zlcRender();return}
+ var ed=e.target.closest("button.ed");
+ if(ed){var r=st.prac.zlecenia[+ed.dataset.i];
+  document.getElementById("zlcNazwa").value=r.n;document.getElementById("zlcKlient").value=r.k||"";
+  document.getElementById("zlcIle").value=r.ile;document.getElementById("zlcTermin").value=r.termin||"";
+  EDITS.zlecenia=+ed.dataset.i;trybEdycji("zlcDodaj","zlecenia",true)}
+});
+document.getElementById("zlcDodaj").addEventListener("click",function(){
+ var n=document.getElementById("zlcNazwa");if(!n.value.trim())return;
+ var ile=Math.round(+document.getElementById("zlcIle").value||0);
+ if(ile<=0){alert("Podaj liczbę sztuk.");return}
+ var rek={n:n.value.trim(),k:document.getElementById("zlcKlient").value,ile:ile,termin:document.getElementById("zlcTermin").value,zrob:0};
+ if(EDITS.zlecenia!=null){rek.zrob=Math.min(ile,st.prac.zlecenia[EDITS.zlecenia].zrob||0);st.prac.zlecenia[EDITS.zlecenia]=rek;trybEdycji("zlcDodaj","zlecenia",false)}
+ else st.prac.zlecenia.push(rek);
+ n.value="";document.getElementById("zlcIle").value="";document.getElementById("zlcTermin").value="";document.getElementById("zlcKlient").value="";
+ save(st);zlcRender();
+});
+
+/* ===== raporty + eksport CSV ===== */
+function rapRender(){
+ var mEl=document.getElementById("rapMies");if(!mEl)return;
+ if(!mEl.value)mEl.value=new Date().toISOString().slice(0,7);
+ var m=mEl.value,sprz=0,zaj=0,msc=0,lim=0;
+ (st.sprzedaze||[]).forEach(function(s){if(new Date(s.ts).toISOString().slice(0,7)===m)sprz+=s.cena});
+ (st.prac.zajecia||[]).forEach(function(z){
+  if((z.data||"").slice(0,7)!==m)return;
+  (z.ucz||[]).forEach(function(u){if(u.op)zaj+=(+z.cena||0)});
+  if(+z.limit){msc+=(z.ucz||[]).length;lim+=+z.limit}
+ });
+ document.getElementById("rapSprz").textContent=sprz.toFixed(2)+" zł";
+ document.getElementById("rapZaj").textContent=zaj.toFixed(2)+" zł";
+ document.getElementById("rapRazem").textContent=(sprz+zaj).toFixed(2)+" zł";
+ document.getElementById("rapObl").textContent=lim?Math.round(100*msc/lim)+"%":"—";
+ document.getElementById("rapBrak").style.display=(sprz+zaj)?"none":"block";
+}
+document.getElementById("rapMies").addEventListener("change",rapRender);
+document.getElementById("rapCSV").addEventListener("click",function(){
+ var m=document.getElementById("rapMies").value||new Date().toISOString().slice(0,7);
+ function pln(x){return x.toFixed(2).replace(".",",")}
+ var wiersze=[["data","rodzaj","opis","kwota (zł)"]];
+ (st.sprzedaze||[]).forEach(function(s){
+  if(new Date(s.ts).toISOString().slice(0,7)!==m)return;
+  wiersze.push([fmtD(s.ts),"sprzedaż produktu",s.p,pln(s.cena)]);
+ });
+ (st.prac.zajecia||[]).forEach(function(z){
+  if((z.data||"").slice(0,7)!==m)return;
+  (z.ucz||[]).forEach(function(u){if(u.op)wiersze.push([(z.data||"").slice(0,10),"zajęcia",z.n+" — "+u.n,pln(+z.cena||0)])});
+ });
+ if(wiersze.length===1){alert("Brak przychodów w miesiącu "+m+" — nie ma czego eksportować.");return}
+ var csv="﻿"+wiersze.map(function(w){return w.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(";")}).join("\r\n");
+ var blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="ceramika-raport-"+m+".csv";
+ a.click();URL.revokeObjectURL(a.href);
+ traf("/zdarzenie/raport-csv");
+});
+
+/* ===== pulpit: briefing dnia ===== */
+function brfRender(){
+ var el=document.getElementById("brfLista");
+ if(!el||!st.przyp||!st.prac.zajecia||!st.prac.zlecenia)return;
+ var poz=[],teraz=Date.now();
+ st.przyp.forEach(function(p){
+  if(p.done)return;
+  if(p.ts-teraz<86400000)poz.push({w:p.ts<teraz?0:1,h:"⏰ "+esc(p.x)+" — "+ppLicznik(p.ts)});
+ });
+ var dzis=new Date().toISOString().slice(0,10),jutro=new Date(Date.now()+86400000).toISOString().slice(0,10);
+ st.prac.zajecia.forEach(function(z){
+  var d=(z.data||"").slice(0,10);
+  if(d!==dzis&&d!==jutro)return;
+  var nieop=(z.ucz||[]).filter(function(u){return !u.op}).length;
+  poz.push({w:2,h:"🗓️ "+esc(z.n)+" — "+(d===dzis?"dziś":"jutro")+" "+esc((z.data||"").slice(11))+", zapisanych "+(z.ucz||[]).length+(z.limit?"/"+z.limit:"")+(nieop?", <b>nieopłaconych: "+nieop+"</b>":"")});
+ });
+ var wyp=(st.prac.wypaly||[]).filter(function(w){return w.data&&w.data>=dzis}).sort(function(a,b){return a.data.localeCompare(b.data)})[0];
+ if(wyp)poz.push({w:3,h:"🔥 Najbliższy wypał: "+esc(wyp.data)+" ("+esc(wyp.typ)+")"});
+ st.prac.zlecenia.forEach(function(z){
+  if((z.zrob||0)>=z.ile||!z.termin)return;
+  var dni=Math.ceil((new Date(z.termin)-Date.now())/86400000);
+  if(dni<=7)poz.push({w:dni<0?0:2,h:"🏭 "+esc(z.n)+" — zostało "+(z.ile-(z.zrob||0))+" szt., termin "+(dni<0?'<span class="pplic pilne">minął ('+esc(z.termin)+")</span>":esc(z.termin))});
+ });
+ var otw=st.todo.filter(function(t){return !t.done}).length;
+ if(otw)poz.push({w:4,h:"📦 Otwarte zadania: <b>"+otw+"</b>"});
+ poz.sort(function(a,b){return a.w-b.w});
+ el.innerHTML=poz.map(function(p){return "<li><span>"+p.h+"</span></li>"}).join("");
+ document.getElementById("brfBrak").style.display=poz.length?"none":"block";
+}
+document.getElementById("brfGo").addEventListener("click",function(){showCzesc("prac")});
+setInterval(function(){if(!document.hidden){ppRender()}},60000);
+zlcKlientFill();ppRender();zjRender();pdRender();zlcRender();rapRender();kanbRender();brfRender();
 
 /* ===== eksport / import danych ===== */
 document.getElementById("expBtn").addEventListener("click",function(){
