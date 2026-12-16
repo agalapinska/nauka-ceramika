@@ -58,7 +58,7 @@ export default function Wypaly() {
       supabase.from("wypaly").select("*, prace(tytul, glina_kg), profile(imie, email)").order("data", { ascending: false }),
       supabase.from("profile").select("*").eq("rola", "czlonek").order("imie"),
       supabase.from("prace").select("*"),
-      supabase.from("cennik").select("*").eq("id", 1).single(),
+      supabase.from("cennik").select("*").limit(1).single(),
       supabase.from("szkliwa_cennik").select("*").eq("aktywne", true).order("nazwa"),
     ]);
     setWypaly((w.data as WypalZPraca[]) ?? []);

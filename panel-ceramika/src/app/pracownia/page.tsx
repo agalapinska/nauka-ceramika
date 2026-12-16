@@ -43,7 +43,7 @@ export default function Pulpit() {
       supabase.from("wypaly").select("*, prace(tytul, glina_kg), profile(imie, email)").order("data", { ascending: false }),
       supabase.from("profile").select("*").eq("rola", "czlonek"),
       supabase.from("prace").select("*"),
-      supabase.from("cennik").select("*").eq("id", 1).single(),
+      supabase.from("cennik").select("*").limit(1).single(),
       supabase.from("szkliwa_cennik").select("*"),
       supabase.from("oplaty").select("*"),
       supabase.from("magazyn").select("*"),

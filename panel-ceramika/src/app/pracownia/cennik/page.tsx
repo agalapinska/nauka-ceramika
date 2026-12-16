@@ -27,7 +27,7 @@ export default function Cennik() {
 
   async function wczytaj() {
     const [cen, sz] = await Promise.all([
-      supabase.from("cennik").select("*").eq("id", 1).single(),
+      supabase.from("cennik").select("*").limit(1).single(),
       supabase.from("szkliwa_cennik").select("*").order("nazwa"),
     ]);
     setC(cen.data ?? null);
@@ -44,7 +44,7 @@ export default function Cennik() {
       szkliwny_kg: c.szkliwny_kg,
       asap_procent: c.asap_procent,
       limit_polki_dni: c.limit_polki_dni,
-    }).eq("id", 1);
+    }).eq("id", c.id);
     await Promise.all(szkliwa.map((s) => supabase.from("szkliwa_cennik").update({ cena: s.cena, aktywne: s.aktywne }).eq("id", s.id)));
     setZapisano(true);
   }

@@ -26,7 +26,7 @@ export default function Rachunek() {
     const [pr, wy, ce, sz, op] = await Promise.all([
       supabase.from("prace").select("*").eq("czlonek_id", profil.id),
       supabase.from("wypaly").select("*").eq("czlonek_id", profil.id),
-      supabase.from("cennik").select("*").eq("id", 1).single(),
+      supabase.from("cennik").select("*").limit(1).single(),
       supabase.from("szkliwa_cennik").select("*"),
       supabase.from("oplaty").select("*").eq("czlonek_id", profil.id),
     ]);

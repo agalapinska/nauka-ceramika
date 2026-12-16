@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Plus, Pencil, Trash2, ChevronDown, ChevronUp, CheckCheck } from "lucide-react";
+import { Plus, Pencil, Trash2, ChevronDown, ChevronUp, CheckCheck, Link2, Copy, Check } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
 import { StatusBadge } from "@/components/status-badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -15,7 +15,45 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/lib/supabase";
 import { rachunekZPrac, type PozycjaRachunku } from "@/lib/rachunek";
-import type { Cennik, Kontakt, Oplata, Praca, Profil, SzkliwoCennik, Wypal } from "@/lib/types";
+import type { Cennik, Kontakt, Oplata, Praca, Pracownia, Profil, SzkliwoCennik, Wypal } from "@/lib/types";
+
+function KartaZaproszenia() {
+  const [pracownia, setPracownia] = useState<Pracownia | null>(null);
+  const [skopiowano, setSkopiowano] = useState(false);
+
+  useEffect(() => {
+    supabase.from("pracownie").select("*").limit(1).single().then(({ data }) => setPracownia((data as Pracownia) ?? null));
+  }, []);
+
+  if (!pracownia) return null;
+  const link = `${window.location.origin}${window.location.pathname.split("/pracownia")[0]}/logowanie/?kod=${pracownia.kod_zaproszenia}`;
+
+  return (
+    <Card className="mb-4">
+      <CardContent className="flex flex-wrap items-center gap-3 py-4">
+        <div className="flex size-10 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
+          <Link2 className="size-5" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="text-sm font-medium">Link zaproszenia dla członków</div>
+          <div className="truncate font-mono text-xs text-muted-foreground">{link}</div>
+        </div>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={async () => {
+            await navigator.clipboard.writeText(link);
+            setSkopiowano(true);
+            setTimeout(() => setSkopiowano(false), 2000);
+          }}
+        >
+          {skopiowano ? <Check className="size-4" /> : <Copy className="size-4" />}
+          {skopiowano ? "Skopiowano" : "Kopiuj"}
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
 
 function inicjaly(imie: string) {
   return imie.split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase() || "?";
@@ -49,7 +87,7 @@ export default function Klienci() {
       supabase.from("profile").select("*").eq("rola", "czlonek").order("imie"),
       supabase.from("prace").select("*"),
       supabase.from("wypaly").select("*"),
-      supabase.from("cennik").select("*").eq("id", 1).single(),
+      supabase.from("cennik").select("*").limit(1).single(),
       supabase.from("szkliwa_cennik").select("*"),
       supabase.from("oplaty").select("*"),
       supabase.from("kontakty").select("*").order("imie"),
@@ -143,6 +181,7 @@ export default function Klienci() {
         description="Członkowie z kontami w panelu oraz kontakty bez konta (CRM). Kartoteka = pozycje rachunku z odhaczaniem opłat."
         action={<Button onClick={() => otworzKontakt(null)}><Plus className="size-4" /> Dodaj kontakt</Button>}
       />
+      <KartaZaproszenia />
       <div className="mb-4 flex gap-2">
         <Input placeholder="Szukaj po imieniu lub mailu…" className="max-w-sm" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>

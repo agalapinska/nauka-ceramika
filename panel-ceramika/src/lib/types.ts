@@ -2,8 +2,16 @@
 
 export type Rola = "wlasciciel" | "czlonek";
 
+export type Pracownia = {
+  id: string;
+  nazwa: string;
+  kod_zaproszenia: string;
+  created_at: string;
+};
+
 export type Profil = {
   id: string;
+  pracownia_id: string | null;
   imie: string;
   email: string;
   rola: Rola;

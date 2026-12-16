@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogIn, UserPlus, MailCheck, ArrowLeft } from "lucide-react";
+import { LogIn, UserPlus, MailCheck, ArrowLeft, User, Building2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,6 +25,18 @@ export default function Logowanie() {
   const [wyslano, setWyslano] = useState(false);
   const [resetWyslany, setResetWyslany] = useState(false);
   const [zgoda, setZgoda] = useState(false);
+  const [typKonta, setTypKonta] = useState<"czlonek" | "wlasciciel">("czlonek");
+  const [kod, setKod] = useState("");
+  const [nazwaPracowni, setNazwaPracowni] = useState("");
+
+  // Link zaproszenia od pracowni: /logowanie/?kod=XXXXXXXX
+  useEffect(() => {
+    const k = new URLSearchParams(window.location.search).get("kod");
+    if (k) {
+      setKod(k.toUpperCase());
+      setTypKonta("czlonek");
+    }
+  }, []);
 
   async function wyslijReset() {
     setBlad("");
@@ -73,11 +85,22 @@ export default function Logowanie() {
       setBlad("Hasło musi mieć co najmniej 6 znaków.");
       return;
     }
+    if (typKonta === "wlasciciel" && !nazwaPracowni.trim()) {
+      setBlad("Podaj nazwę swojej pracowni.");
+      return;
+    }
     setWToku(true);
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password: haslo,
-      options: { data: { imie: imie.trim() } },
+      options: {
+        data: {
+          imie: imie.trim(),
+          rola: typKonta,
+          pracownia_kod: typKonta === "czlonek" ? kod.trim().toUpperCase() : "",
+          pracownia_nazwa: typKonta === "wlasciciel" ? nazwaPracowni.trim() : "",
+        },
+      },
     });
     setWToku(false);
     if (error) {
@@ -169,11 +192,60 @@ export default function Logowanie() {
           </CardHeader>
           <CardContent className="space-y-4">
             <TabsContent value="rejestracja" className="space-y-4">
-              <CardDescription>Nowe konto członka pracowni — zapisy na warsztaty, Twoje prace i rachunek.</CardDescription>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setTypKonta("czlonek")}
+                  className={`flex flex-col items-center gap-1 rounded-lg border p-3 text-sm font-medium transition-colors ${
+                    typKonta === "czlonek" ? "border-primary bg-secondary" : "text-muted-foreground hover:bg-secondary/50"
+                  }`}
+                >
+                  <User className="size-5" /> Członek pracowni
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTypKonta("wlasciciel")}
+                  className={`flex flex-col items-center gap-1 rounded-lg border p-3 text-sm font-medium transition-colors ${
+                    typKonta === "wlasciciel" ? "border-primary bg-secondary" : "text-muted-foreground hover:bg-secondary/50"
+                  }`}
+                >
+                  <Building2 className="size-5" /> Pracownia
+                </button>
+              </div>
+              <CardDescription>
+                {typKonta === "czlonek"
+                  ? "Konto członka — Twoje prace, rachunek, kursy i zapisy na warsztaty."
+                  : "Konto pracowni — kolejka wypałów, rozliczenia, magazyn i własny link zaproszeń dla członków."}
+              </CardDescription>
               <div className="space-y-2">
                 <Label htmlFor="imie">Imię i nazwisko</Label>
                 <Input id="imie" value={imie} onChange={(e) => setImie(e.target.value)} placeholder="np. Marta Kowal" />
               </div>
+              {typKonta === "czlonek" ? (
+                <div className="space-y-2">
+                  <Label htmlFor="kod">Kod zaproszenia od pracowni</Label>
+                  <Input
+                    id="kod"
+                    value={kod}
+                    onChange={(e) => setKod(e.target.value.toUpperCase())}
+                    placeholder="np. A1B2C3D4"
+                    className="font-mono"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Znajdziesz go w linku od swojej pracowni. Nie masz? Możesz go dodać też po rejestracji.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <Label htmlFor="nazwaPracowni">Nazwa pracowni</Label>
+                  <Input
+                    id="nazwaPracowni"
+                    value={nazwaPracowni}
+                    onChange={(e) => setNazwaPracowni(e.target.value)}
+                    placeholder="np. Glina i Ogień"
+                  />
+                </div>
+              )}
             </TabsContent>
             <div className="space-y-2">
               <Label htmlFor="email">E-mail</Label>
