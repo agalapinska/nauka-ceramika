@@ -146,7 +146,7 @@ export default function Wypaly() {
 
   /** Wspólne przyciski akcji wypału (lista i kafelki). */
   const akcje = (w: WypalZFoto) => (
-    <div className="flex justify-end gap-1">
+    <div className="flex flex-wrap justify-end gap-1">
       <HistoriaWypalu wypalId={w.id} />
       {w.zgubiony && (
         <Button size="sm" variant="outline" onClick={() => znalezione(w)}><Check className="size-3.5" /> Znalezione</Button>

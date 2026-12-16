@@ -81,11 +81,12 @@ export function HistoriaWypalu({ wypalId }: { wypalId: number }) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={otworz}>
+    <>
       <Button size="sm" variant="ghost" aria-label={`Historia wypału W-${wypalId}`} onClick={() => otworz(true)}>
         <History className="size-3.5" />
       </Button>
-      <DialogContent className="max-h-[85vh] overflow-y-auto">
+      <Dialog open={open} onOpenChange={otworz}>
+        <DialogContent className="max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Historia wypału W-{wypalId}</DialogTitle>
           <DialogDescription>Każda zmiana zapisuje się automatycznie — kto, co i kiedy.</DialogDescription>
@@ -123,7 +124,8 @@ export function HistoriaWypalu({ wypalId }: { wypalId: number }) {
             ))}
           </ol>
         )}
-      </DialogContent>
-    </Dialog>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
