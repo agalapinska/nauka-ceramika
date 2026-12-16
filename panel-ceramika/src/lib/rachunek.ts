@@ -1,0 +1,89 @@
+import type { Cennik, Praca, SzkliwoCennik, Wypal } from "@/lib/types";
+
+export type PozycjaRachunku = {
+  id: string;
+  pracaId: number;
+  praca: string;
+  data: string;
+  opis: string;
+  ilosc: string;
+  kwota: number;
+  oplacone: boolean;
+};
+
+/** Rachunek wyliczany z prac i wypałów: glina pracowni, 1. wypał, 2. wypał + szkliwa pracowni, dopłata ASAP. */
+export function rachunekZPrac(
+  prace: Praca[],
+  wypaly: Wypal[],
+  c: Cennik,
+  szkliwaCennik: SzkliwoCennik[],
+  oplacone: Set<string>
+): PozycjaRachunku[] {
+  const r: PozycjaRachunku[] = [];
+  const mnoznik = 1 + c.asap_procent / 100;
+  for (const p of prace) {
+    if (!p.wlasna_glina && p.glina_kg > 0) {
+      r.push({
+        id: `G-${p.id}`,
+        pracaId: p.id,
+        praca: p.tytul,
+        data: p.utworzono,
+        opis: "Glina z pracowni",
+        ilosc: `${p.glina_kg} kg × ${c.glina_kg} zł`,
+        kwota: +(p.glina_kg * c.glina_kg).toFixed(2),
+        oplacone: oplacone.has(`G-${p.id}`),
+      });
+    }
+    for (const w of wypaly.filter((w) => w.praca_id === p.id)) {
+      const m = w.asap ? mnoznik : 1;
+      const stawka = w.etap === 1 ? c.biskwit_kg : c.szkliwny_kg;
+      const klucz = `W${w.etap}-${w.id}`;
+      r.push({
+        id: klucz,
+        pracaId: p.id,
+        praca: p.tytul,
+        data: w.data,
+        opis: `${w.etap}. wypał (${w.etap === 1 ? "biskwit" : "szkliwny"})${w.asap ? " ASAP" : ""}`,
+        ilosc: `${w.kg} kg × ${stawka} zł${w.asap ? ` × ${mnoznik}` : ""}`,
+        kwota: +(w.kg * stawka * m).toFixed(2),
+        oplacone: oplacone.has(klucz),
+      });
+      if (w.etap === 2 && !w.wlasne_szkliwa) {
+        for (const nazwa of w.szkliwa) {
+          const sz = szkliwaCennik.find((x) => x.nazwa === nazwa);
+          if (sz) {
+            const k = `S-${w.id}-${nazwa}`;
+            r.push({
+              id: k,
+              pracaId: p.id,
+              praca: p.tytul,
+              data: w.data,
+              opis: `Szkliwo pracowni: ${nazwa}`,
+              ilosc: `1 porcja (${sz.porcja} ${sz.jednostka})`,
+              kwota: sz.cena,
+              oplacone: oplacone.has(k),
+            });
+          }
+        }
+      }
+    }
+  }
+  return r.sort((a, b) => b.data.localeCompare(a.data));
+}
+
+/** Progres wypału w czasie: standard 7 dni 80%, 10 dni 90%, 14 dni 100%; ASAP 3/4/5 dni. */
+export function progresWypalu(dataOddania: string, asap: boolean, dzis = new Date().toISOString().slice(0, 10)) {
+  const dni = Math.round((new Date(dzis).getTime() - new Date(dataOddania).getTime()) / 86400000);
+  const [d80, d90, d100] = asap ? [3, 4, 5] : [7, 10, 14];
+  if (dni >= d100) return { procent: 100, dni, naPolce: dni - d100 };
+  if (dni >= d90) return { procent: 90, dni, naPolce: 0 };
+  if (dni >= d80) return { procent: 80, dni, naPolce: 0 };
+  return { procent: Math.max(5, Math.round((dni / d80) * 70)), dni, naPolce: 0 };
+}
+
+export const DOMYSLNY_TERMIN_DNI = 14;
+export function terminDomyslny(odDaty = new Date().toISOString().slice(0, 10), asap = false) {
+  const d = new Date(odDaty);
+  d.setDate(d.getDate() + (asap ? 3 : DOMYSLNY_TERMIN_DNI));
+  return d.toISOString().slice(0, 10);
+}

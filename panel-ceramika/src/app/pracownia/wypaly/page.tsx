@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus, Truck } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
 import { StatusBadge } from "@/components/status-badge";
@@ -8,21 +8,18 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { wypaly as dane, klienci, cennik, terminDomyslny, DOMYSLNY_TERMIN_DNI, type Wypal, type StatusWypalu, type TypWypalu, type Dostawa } from "@/lib/data";
+import { supabase } from "@/lib/supabase";
+import { terminDomyslny, DOMYSLNY_TERMIN_DNI } from "@/lib/rachunek";
+import type { Cennik, Praca, Profil, StatusWypalu, SzkliwoCennik, WypalZPraca } from "@/lib/types";
 
-function cenaWypalu(w: Wypal) {
-  if (w.typ === "zlecony") return w.cena;
-  const stawka = w.etap === 1 ? cennik.biskwitKg : cennik.szkliwnyKg;
-  return +(w.kg * stawka * (w.typ === "ASAP" ? 1 + cennik.asapProcent / 100 : 1)).toFixed(2);
-}
+const DZIS = new Date().toISOString().slice(0, 10);
 
-const DZIS = "2026-11-02";
-
-function nastepnyStatus(w: Wypal): StatusWypalu | null {
+function nastepnyStatus(w: WypalZPraca): StatusWypalu | null {
   switch (w.status) {
     case "przyjęte": return "zaplanowane";
     case "zaplanowane": return "w piecu";
@@ -32,52 +29,96 @@ function nastepnyStatus(w: Wypal): StatusWypalu | null {
     default: return null;
   }
 }
-function etykietaAkcji(w: Wypal) {
+function etykietaAkcji(w: WypalZPraca) {
   if (w.status === "do odbioru") return "Rozlicz";
   if (w.status === "do wysyłki") return "Wysłano";
   if (w.status === "w piecu") return w.dostawa === "wysyłka" ? "Do wysyłki" : "Do odbioru";
   return "Dalej →";
 }
-function formatTermin(t: string) {
-  const d = new Date(t);
-  return d.toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
-}
-function poTerminie(t: string) {
-  return t < DZIS;
+function formatTermin(t: string | null) {
+  if (!t) return "—";
+  return new Date(t).toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
 }
 
-const pustyForm = { klient: "", odbiorca: "", praca: "", glina: "Kamionka biała", szkliwo: "", typ: "standard" as TypWypalu, kg: "0.5", etap: "1", cena: "20", termin: terminDomyslny(DZIS), dostawa: "odbiór" as Dostawa };
+const pustyForm = { czlonekId: "", pracaId: "", etap: "1", kg: "0.5", asap: false, wlasneSzkliwa: false, szkliwa: [] as string[], termin: terminDomyslny(DZIS), dostawa: "odbiór", odbiorca: "" };
 
 export default function Wypaly() {
-  const [wypaly, setWypaly] = useState<Wypal[]>(dane);
+  const [loading, setLoading] = useState(true);
+  const [wypaly, setWypaly] = useState<WypalZPraca[]>([]);
+  const [czlonkowie, setCzlonkowie] = useState<Profil[]>([]);
+  const [prace, setPrace] = useState<Praca[]>([]);
+  const [cennik, setCennik] = useState<Cennik | null>(null);
+  const [szkliwaCennik, setSzkliwaCennik] = useState<SzkliwoCennik[]>([]);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(pustyForm);
 
-  function dalej(id: string) {
-    setWypaly((w) => w.map((x) => (x.id === id ? { ...x, status: nastepnyStatus(x) ?? x.status } : x)));
+  async function wczytaj() {
+    const [w, p, pr, c, sc] = await Promise.all([
+      supabase.from("wypaly").select("*, prace(tytul, glina_kg), profile(imie, email)").order("data", { ascending: false }),
+      supabase.from("profile").select("*").eq("rola", "czlonek").order("imie"),
+      supabase.from("prace").select("*"),
+      supabase.from("cennik").select("*").eq("id", 1).single(),
+      supabase.from("szkliwa_cennik").select("*").eq("aktywne", true).order("nazwa"),
+    ]);
+    setWypaly((w.data as WypalZPraca[]) ?? []);
+    setCzlonkowie(p.data ?? []);
+    setPrace(pr.data ?? []);
+    setCennik(c.data ?? null);
+    setSzkliwaCennik(sc.data ?? []);
+    setLoading(false);
+  }
+  useEffect(() => { wczytaj(); }, []);
+
+  function cenaWypalu(w: WypalZPraca) {
+    if (!cennik) return 0;
+    const stawka = w.etap === 1 ? cennik.biskwit_kg : cennik.szkliwny_kg;
+    return +(w.kg * stawka * (w.asap ? 1 + cennik.asap_procent / 100 : 1)).toFixed(2);
   }
 
-  function dodaj() {
-    if (!form.klient || !form.praca) return;
-    setWypaly((w) => [
-      { id: `W-${1047 + w.length - dane.length}`, ...form, odbiorca: form.odbiorca || undefined, kg: Number(form.kg), etap: Number(form.etap) as 1 | 2, cena: Number(form.cena), status: "przyjęte", data: DZIS },
-      ...w,
-    ]);
+  async function dalej(w: WypalZPraca) {
+    const nowy = nastepnyStatus(w);
+    if (!nowy) return;
+    await supabase.from("wypaly").update({ status: nowy }).eq("id", w.id);
+    wczytaj();
+  }
+
+  async function dodaj() {
+    if (!form.czlonekId || !form.pracaId) return;
+    await supabase.from("wypaly").insert({
+      praca_id: Number(form.pracaId),
+      czlonek_id: form.czlonekId,
+      etap: Number(form.etap),
+      asap: form.asap,
+      zlecony: false,
+      kg: Number(form.kg) || 0,
+      cienka: false,
+      tylko1: false,
+      szkliwa: form.wlasneSzkliwa ? [] : form.szkliwa,
+      wlasne_szkliwa: form.wlasneSzkliwa,
+      status: "przyjęte",
+      data: DZIS,
+      termin: form.termin,
+      dostawa: form.dostawa,
+      odbiorca: form.odbiorca,
+    });
     setOpen(false);
     setForm(pustyForm);
+    wczytaj();
   }
 
-  const lista = (rows: Wypal[]) => (
+  const praceCzlonka = prace.filter((p) => p.czlonek_id === form.czlonekId);
+
+  const lista = (rows: WypalZPraca[]) => (
     <Card>
       <CardContent className="p-0">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Nr</TableHead>
-              <TableHead>Klient / odbiorca</TableHead>
+              <TableHead>Członek / odbiorca</TableHead>
               <TableHead>Praca</TableHead>
-              <TableHead className="hidden lg:table-cell">Glina / szkliwo</TableHead>
-              <TableHead>Typ</TableHead>
+              <TableHead className="hidden lg:table-cell">Szkliwa</TableHead>
+              <TableHead>Etap</TableHead>
               <TableHead className="text-right">kg</TableHead>
               <TableHead>Termin</TableHead>
               <TableHead>Status</TableHead>
@@ -88,26 +129,26 @@ export default function Wypaly() {
           <TableBody>
             {rows.map((w) => (
               <TableRow key={w.id}>
-                <TableCell className="font-mono text-xs text-muted-foreground">{w.id}</TableCell>
+                <TableCell className="font-mono text-xs text-muted-foreground">W-{w.id}</TableCell>
                 <TableCell>
-                  <div className="font-medium">{w.klient}</div>
+                  <div className="font-medium">{w.profile?.imie ?? "—"}</div>
                   {w.odbiorca && <div className="text-xs text-muted-foreground">→ {w.odbiorca}</div>}
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-1.5">
-                    {w.praca}
+                    {w.prace?.tytul ?? "—"}
                     {w.dostawa === "wysyłka" && <Truck className="size-3.5 text-muted-foreground" aria-label="wysyłka" />}
                   </div>
                 </TableCell>
-                <TableCell className="hidden text-muted-foreground lg:table-cell">{w.glina} · {w.szkliwo}</TableCell>
-                <TableCell><StatusBadge value={w.typ} /></TableCell>
-                <TableCell className="text-right text-muted-foreground">{w.kg} <span className="text-xs">({w.etap}.)</span></TableCell>
-                <TableCell className={poTerminie(w.termin) && w.status !== "rozliczone" ? "font-medium text-red-700" : ""}>{formatTermin(w.termin)}</TableCell>
+                <TableCell className="hidden text-muted-foreground lg:table-cell">{w.wlasne_szkliwa ? "własne" : (w.szkliwa ?? []).join(", ") || "—"}</TableCell>
+                <TableCell>{w.etap}. {w.asap && <StatusBadge value="ASAP" />}</TableCell>
+                <TableCell className="text-right text-muted-foreground">{w.kg}</TableCell>
+                <TableCell className={w.termin && w.termin < DZIS && w.status !== "rozliczone" ? "font-medium text-red-700" : ""}>{formatTermin(w.termin)}</TableCell>
                 <TableCell><StatusBadge value={w.status} /></TableCell>
                 <TableCell className="text-right">{cenaWypalu(w).toFixed(2).replace(".", ",")} zł</TableCell>
                 <TableCell className="text-right">
                   {w.status !== "rozliczone" && (
-                    <Button size="sm" variant="ghost" onClick={() => dalej(w.id)}>{etykietaAkcji(w)}</Button>
+                    <Button size="sm" variant="ghost" onClick={() => dalej(w)}>{etykietaAkcji(w)}</Button>
                   )}
                 </TableCell>
               </TableRow>
@@ -121,6 +162,8 @@ export default function Wypaly() {
     </Card>
   );
 
+  if (loading) return <p className="text-muted-foreground">Ładowanie…</p>;
+
   const aktywne = wypaly.filter((w) => w.status !== "rozliczone");
 
   return (
@@ -131,19 +174,86 @@ export default function Wypaly() {
         action={
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger render={<Button />}><Plus className="size-4" /> Zgłoś wypał</DialogTrigger>
-            <DialogContent>
+            <DialogContent className="max-h-[85vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Nowe zgłoszenie wypału</DialogTitle>
-                <DialogDescription>Klient, praca, glina, szkliwo, typ wypału, termin i sposób odbioru.</DialogDescription>
+                <DialogDescription>Członek, jego praca, etap, waga, szkliwa, termin i sposób odbioru.</DialogDescription>
               </DialogHeader>
               <div className="grid gap-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="grid gap-2">
-                    <Label>Klient</Label>
-                    <Select value={form.klient} onValueChange={(v) => setForm({ ...form, klient: v ?? "" })}>
-                      <SelectTrigger><SelectValue placeholder="Wybierz klienta" /></SelectTrigger>
+                    <Label>Członek</Label>
+                    <Select value={form.czlonekId} onValueChange={(v) => setForm({ ...form, czlonekId: (v as string) ?? "", pracaId: "" })}>
+                      <SelectTrigger><SelectValue placeholder="Wybierz członka" /></SelectTrigger>
                       <SelectContent>
-                        {klienci.map((k) => <SelectItem key={k.id} value={k.imie}>{k.imie}</SelectItem>)}
+                        {czlonkowie.map((k) => <SelectItem key={k.id} value={k.id}>{k.imie}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid gap-2">
+                    <Label>Praca</Label>
+                    <Select value={form.pracaId} onValueChange={(v) => setForm({ ...form, pracaId: (v as string) ?? "" })}>
+                      <SelectTrigger><SelectValue placeholder={form.czlonekId ? "Wybierz pracę" : "Najpierw członek"} /></SelectTrigger>
+                      <SelectContent>
+                        {praceCzlonka.map((p) => <SelectItem key={p.id} value={String(p.id)}>{p.tytul}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-4">
+                  <div className="grid gap-2">
+                    <Label>Etap</Label>
+                    <Select value={form.etap} onValueChange={(v) => setForm({ ...form, etap: (v as string) ?? "1" })}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="1">1. wypał — biskwit ({cennik?.biskwit_kg} zł/kg)</SelectItem>
+                        <SelectItem value="2">2. wypał — szkliwny ({cennik?.szkliwny_kg} zł/kg)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="kg">Waga (kg)</Label>
+                    <Input id="kg" type="number" step="0.05" value={form.kg} onChange={(e) => setForm({ ...form, kg: e.target.value })} />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="termin">Termin</Label>
+                    <Input id="termin" type="date" value={form.termin} onChange={(e) => setForm({ ...form, termin: e.target.value })} />
+                  </div>
+                </div>
+                <label className="flex items-center gap-2 text-sm">
+                  <Checkbox checked={form.asap} onCheckedChange={(v) => setForm({ ...form, asap: !!v, termin: terminDomyslny(DZIS, !!v) })} />
+                  ASAP (+{cennik?.asap_procent}% do stawki, termin 3 dni)
+                </label>
+                {form.etap === "2" && (
+                  <div className="grid gap-2">
+                    <Label>Szkliwa pracowni</Label>
+                    <label className="flex items-center gap-2 text-sm">
+                      <Checkbox checked={form.wlasneSzkliwa} onCheckedChange={(v) => setForm({ ...form, wlasneSzkliwa: !!v })} />
+                      własne szkliwa członka (bezpłatne)
+                    </label>
+                    {!form.wlasneSzkliwa && (
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {szkliwaCennik.map((s) => (
+                          <label key={s.id} className="flex items-center gap-2 text-sm">
+                            <Checkbox
+                              checked={form.szkliwa.includes(s.nazwa)}
+                              onCheckedChange={(v) => setForm({ ...form, szkliwa: v ? [...form.szkliwa, s.nazwa] : form.szkliwa.filter((n) => n !== s.nazwa) })}
+                            />
+                            {s.nazwa} <span className="text-xs text-muted-foreground">({s.cena} zł)</span>
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="grid gap-2">
+                    <Label>Odbiór</Label>
+                    <Select value={form.dostawa} onValueChange={(v) => setForm({ ...form, dostawa: (v as string) ?? "odbiór" })}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="odbiór">Odbiór osobisty w pracowni</SelectItem>
+                        <SelectItem value="wysyłka">Wysyłka</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -152,67 +262,7 @@ export default function Wypaly() {
                     <Input id="odbiorca" placeholder="np. Kawiarnia Pora" value={form.odbiorca} onChange={(e) => setForm({ ...form, odbiorca: e.target.value })} />
                   </div>
                 </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="praca">Praca</Label>
-                  <Input id="praca" placeholder="np. Kubek z uchem" value={form.praca} onChange={(e) => setForm({ ...form, praca: e.target.value })} />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="grid gap-2">
-                    <Label>Glina</Label>
-                    <Select value={form.glina} onValueChange={(v) => setForm({ ...form, glina: v ?? "" })}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        {["Kamionka biała", "Kamionka czerwona", "Porcelana"].map((g) => <SelectItem key={g} value={g}>{g}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="szkliwo">Szkliwo</Label>
-                    <Input id="szkliwo" placeholder="np. Celadon" value={form.szkliwo} onChange={(e) => setForm({ ...form, szkliwo: e.target.value })} />
-                  </div>
-                </div>
-                <div className="grid grid-cols-3 gap-4">
-                  <div className="grid gap-2">
-                    <Label>Typ wypału</Label>
-                    <Select value={form.typ} onValueChange={(v) => setForm({ ...form, typ: (v ?? "standard") as TypWypalu })}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="standard">standard</SelectItem>
-                        <SelectItem value="ASAP">ASAP (+50%)</SelectItem>
-                        <SelectItem value="zlecony">zlecony</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="termin">Termin</Label>
-                    <Input id="termin" type="date" value={form.termin} onChange={(e) => setForm({ ...form, termin: e.target.value })} />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="kg">Waga (kg)</Label>
-                    <Input id="kg" type="number" step="0.05" value={form.kg} onChange={(e) => setForm({ ...form, kg: e.target.value })} />
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="grid gap-2">
-                    <Label>Etap</Label>
-                    <Select value={form.etap} onValueChange={(v) => setForm({ ...form, etap: v ?? "1" })}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent><SelectItem value="1">1. wypał — biskwit ({cennik.biskwitKg} zł/kg)</SelectItem><SelectItem value="2">2. wypał — szkliwny ({cennik.szkliwnyKg} zł/kg)</SelectItem></SelectContent>
-                    </Select>
-                  </div>
-                  {form.typ === "zlecony" && <div className="grid gap-2"><Label htmlFor="cena">Cena zlecenia (zł)</Label><Input id="cena" type="number" value={form.cena} onChange={(e) => setForm({ ...form, cena: e.target.value })} /></div>}
-                </div>
-                <div className="grid gap-2">
-                  <Label>Odbiór</Label>
-                  <Select value={form.dostawa} onValueChange={(v) => setForm({ ...form, dostawa: (v ?? "odbiór") as Dostawa })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="odbiór">Odbiór osobisty w pracowni</SelectItem>
-                      <SelectItem value="wysyłka">Wysyłka</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <p className="text-xs text-muted-foreground">Termin domyślnie {DOMYSLNY_TERMIN_DNI} dni od dziś. Wypały ASAP trafiają automatycznie do „Do zrobienia”.</p>
+                <p className="text-xs text-muted-foreground">Termin domyślnie {DOMYSLNY_TERMIN_DNI} dni od dziś. Wypały ASAP trafiają automatycznie do „Do zrobienia".</p>
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setOpen(false)}>Anuluj</Button>
@@ -225,12 +275,12 @@ export default function Wypaly() {
       <Tabs defaultValue="aktywne">
         <TabsList className="mb-4">
           <TabsTrigger value="aktywne">W toku ({aktywne.length})</TabsTrigger>
-          <TabsTrigger value="asap">ASAP ({aktywne.filter((w) => w.typ === "ASAP").length})</TabsTrigger>
+          <TabsTrigger value="asap">ASAP ({aktywne.filter((w) => w.asap).length})</TabsTrigger>
           <TabsTrigger value="wydanie">Do odbioru / wysyłki ({aktywne.filter((w) => w.status === "do odbioru" || w.status === "do wysyłki").length})</TabsTrigger>
           <TabsTrigger value="rozliczone">Rozliczone</TabsTrigger>
         </TabsList>
         <TabsContent value="aktywne">{lista(aktywne)}</TabsContent>
-        <TabsContent value="asap">{lista(aktywne.filter((w) => w.typ === "ASAP"))}</TabsContent>
+        <TabsContent value="asap">{lista(aktywne.filter((w) => w.asap))}</TabsContent>
         <TabsContent value="wydanie">{lista(aktywne.filter((w) => w.status === "do odbioru" || w.status === "do wysyłki"))}</TabsContent>
         <TabsContent value="rozliczone">{lista(wypaly.filter((w) => w.status === "rozliczone"))}</TabsContent>
       </Tabs>

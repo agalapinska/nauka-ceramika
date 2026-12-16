@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type LucideIcon, ArrowLeftRight, Menu } from "lucide-react";
+import { type LucideIcon, LogOut, Menu } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -44,6 +46,8 @@ function Nav({ nav, pathname, onClick }: { nav: NavItem[]; pathname: string; onC
 
 export function AppShell({ nav, rola, uzytkownik, children }: Props) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { wyloguj } = useAuth();
   const aside = (
     <>
       <div className="flex items-center gap-2 px-3 py-2">
@@ -66,8 +70,16 @@ export function AppShell({ nav, rola, uzytkownik, children }: Props) {
             <div className="truncate text-xs text-muted-foreground">{uzytkownik.opis}</div>
           </div>
         </div>
-        <Button render={<Link href="/" />} nativeButton={false} variant="ghost" size="sm" className="mt-3 w-full justify-start">
-          <ArrowLeftRight className="size-4" /> Zmień typ konta
+        <Button
+          variant="ghost"
+          size="sm"
+          className="mt-3 w-full justify-start"
+          onClick={async () => {
+            await wyloguj();
+            router.replace("/logowanie/");
+          }}
+        >
+          <LogOut className="size-4" /> Wyloguj
         </Button>
       </div>
     </>
