@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { LogIn, UserPlus } from "lucide-react";
+import { LogIn, UserPlus, MailCheck, ArrowLeft } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,6 +20,7 @@ export default function Logowanie() {
   const [blad, setBlad] = useState("");
   const [info, setInfo] = useState("");
   const [wToku, setWToku] = useState(false);
+  const [wyslano, setWyslano] = useState(false);
 
   useEffect(() => {
     if (!laduje && sesja && profil) {
@@ -59,8 +60,39 @@ export default function Logowanie() {
       return;
     }
     if (!data.session) {
-      setInfo("Konto utworzone — sprawdź skrzynkę i kliknij link potwierdzający, potem zaloguj się.");
+      setWyslano(true);
     }
+  }
+
+  if (wyslano) {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center px-4 py-12">
+        <div className="mb-8 text-center">
+          <div className="mx-auto mb-4 size-14 rounded-full bg-primary" />
+          <h1 className="text-3xl font-semibold tracking-tight">Panel Ceramika</h1>
+        </div>
+        <Card className="w-full max-w-md text-center">
+          <CardHeader>
+            <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
+              <MailCheck className="size-6" />
+            </div>
+            <CardTitle className="text-xl">Sprawdź skrzynkę</CardTitle>
+            <CardDescription>
+              Konto założone! Wysłaliśmy link potwierdzający na <span className="font-medium text-foreground">{email.trim()}</span>.
+              Kliknij go, a trafisz prosto do swojego panelu.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-sm text-muted-foreground">
+              Mail nie dotarł? Zajrzyj do spamu albo spróbuj ponownie za kilka minut.
+            </p>
+            <Button variant="outline" className="w-full" onClick={() => setWyslano(false)}>
+              <ArrowLeft className="size-4" /> Wróć do logowania
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
 
   return (

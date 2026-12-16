@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type LucideIcon, LogOut, Menu } from "lucide-react";
+import { type LucideIcon, LogOut, Menu, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
@@ -70,10 +70,13 @@ export function AppShell({ nav, rola, uzytkownik, children }: Props) {
             <div className="truncate text-xs text-muted-foreground">{uzytkownik.opis}</div>
           </div>
         </div>
+        <Button render={<Link href="/konto/" />} nativeButton={false} variant="ghost" size="sm" className="mt-3 w-full justify-start">
+          <UserRound className="size-4" /> Moje konto
+        </Button>
         <Button
           variant="ghost"
           size="sm"
-          className="mt-3 w-full justify-start"
+          className="w-full justify-start"
           onClick={async () => {
             await wyloguj();
             router.replace("/logowanie/");
