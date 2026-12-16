@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { CalendarDays, Check, Users } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
+import { SkeletonKart } from "@/components/wczytywanie";
+import { PustyStan } from "@/components/pusty-stan";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -57,13 +59,13 @@ export default function Warsztaty() {
   }
 
   if (laduje) {
-    return <p className="py-12 text-center text-sm text-muted-foreground">Ładowanie warsztatów…</p>;
+    return <SkeletonKart ile={3} />;
   }
 
   return (
     <>
       <PageHeader title="Warsztaty" description="Zapisz się jednorazowo albo kup pakiet. Płatność na miejscu albo przelewem do pracowni." />
-      {blad && <p className="mb-4 border border-red-200 bg-red-50 p-3 text-sm text-red-700">{blad}</p>}
+      {blad && <p className="mb-4 border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-400/20 dark:bg-red-400/10 dark:text-red-400">{blad}</p>}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {warsztaty.map((w) => {
           const zapis = mojeZapisy.find((z) => z.warsztat_id === w.id);
@@ -80,7 +82,7 @@ export default function Warsztaty() {
               </CardHeader>
               <CardContent className="flex gap-2">
                 {zapis ? (
-                  <Badge className="flex-1 justify-center border-transparent bg-emerald-100 py-2 text-emerald-800"><Check className="size-4" /> Zapisana ✓ {zapis.oplacone ? "· opłacone" : "· płatność na miejscu"}</Badge>
+                  <Badge className="flex-1 justify-center border-transparent bg-emerald-100 py-2 text-emerald-800 dark:bg-emerald-400/10 dark:text-emerald-400"><Check className="size-4" /> Zapisana ✓ {zapis.oplacone ? "· opłacone" : "· płatność na miejscu"}</Badge>
                 ) : (
                   <Button className="flex-1" disabled={zapisuje === w.id} onClick={() => zapiszSie(w)}>{zapisuje === w.id ? "Zapisuję…" : "Zapisz się"}</Button>
                 )}
@@ -89,9 +91,9 @@ export default function Warsztaty() {
           );
         })}
         {warsztaty.length === 0 && (
-          <Card className="border-dashed">
-            <CardHeader><CardTitle className="text-base">Brak zaplanowanych warsztatów</CardTitle><CardDescription>Pracownia doda terminy — pojawią się tutaj.</CardDescription></CardHeader>
-          </Card>
+          <div className="col-span-full">
+            <PustyStan ikona={CalendarDays} tytul="Brak zaplanowanych warsztatów" opis="Pracownia doda terminy — pojawią się tutaj." />
+          </div>
         )}
         <Card className="border-dashed">
           <CardHeader>

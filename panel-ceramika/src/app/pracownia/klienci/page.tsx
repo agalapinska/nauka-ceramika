@@ -1,15 +1,19 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Plus, Pencil, Trash2, ChevronDown, ChevronUp, CheckCheck, Link2, Copy, Check } from "lucide-react";
+import { Plus, Pencil, Trash2, ChevronDown, ChevronUp, CheckCheck, Link2, Copy, Check, Users } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
 import { StatusBadge } from "@/components/status-badge";
+import { SkeletonTabeli } from "@/components/wczytywanie";
+import { PustyStan } from "@/components/pusty-stan";
+import { usePotwierdz } from "@/components/potwierdz";
+import { useToast } from "@/components/toast";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -69,6 +73,8 @@ const pustaEdycja = { abonament: "", waznosc: "", saldo: "0" };
 export default function Klienci() {
   const { profil } = useAuth();
   const widziRozliczenia = maUprawnienie(profil, "raporty");
+  const { potwierdz, dialogPotwierdzenia } = usePotwierdz();
+  const pokaz = useToast();
   const [loading, setLoading] = useState(true);
   const [czlonkowie, setCzlonkowie] = useState<Profil[]>([]);
   const [prace, setPrace] = useState<Praca[]>([]);
@@ -126,7 +132,10 @@ export default function Klienci() {
 
   async function przelaczOplate(czlonekId: string, poz: PozycjaRachunku) {
     if (poz.oplacone) await supabase.from("oplaty").delete().eq("czlonek_id", czlonekId).eq("klucz", poz.id);
-    else await supabase.from("oplaty").insert({ czlonek_id: czlonekId, klucz: poz.id, kwota: poz.kwota });
+    else {
+      await supabase.from("oplaty").insert({ czlonek_id: czlonekId, klucz: poz.id, kwota: poz.kwota });
+      pokaz("Oznaczono jako opłacone");
+    }
     wczytaj();
   }
   async function oplacWszystko(czlonekId: string) {
@@ -135,6 +144,7 @@ export default function Klienci() {
     const brakujace = r.pozycje.filter((p) => !p.oplacone).map((p) => ({ czlonek_id: czlonekId, klucz: p.id, kwota: p.kwota }));
     if (brakujace.length === 0) return;
     await supabase.from("oplaty").insert(brakujace);
+    pokaz("Oznaczono jako opłacone");
     wczytaj();
   }
 
@@ -150,6 +160,7 @@ export default function Klienci() {
       saldo: Number(formEdycji.saldo) || 0,
     }).eq("id", edytowany.id);
     setEdytowany(null);
+    pokaz("Zapisano");
     wczytaj();
   }
 
@@ -164,15 +175,16 @@ export default function Klienci() {
     if (edytowanyKontakt) await supabase.from("kontakty").update(rekord).eq("id", edytowanyKontakt.id);
     else await supabase.from("kontakty").insert(rekord);
     setKontaktOpen(false);
+    pokaz("Zapisano");
     wczytaj();
   }
   async function usunKontakt(k: Kontakt) {
-    if (!confirm(`Usunąć kontakt „${k.imie}"?`)) return;
+    if (!(await potwierdz({ tytul: `Usunąć kontakt „${k.imie}"?` }))) return;
     await supabase.from("kontakty").delete().eq("id", k.id);
     wczytaj();
   }
 
-  if (loading) return <p className="text-muted-foreground">Ładowanie…</p>;
+  if (loading) return <SkeletonTabeli wiersze={6} />;
 
   const widoczni = czlonkowie.filter((c) => `${c.imie} ${c.email}`.toLowerCase().includes(q.toLowerCase()));
   const widoczneKontakty = kontakty.filter((k) => `${k.imie} ${k.email}`.toLowerCase().includes(q.toLowerCase()));
@@ -219,7 +231,10 @@ export default function Klienci() {
                         <TableRow>
                           <TableCell>
                             <div className="flex items-center gap-3">
-                              <Avatar className="size-8"><AvatarFallback>{inicjaly(k.imie)}</AvatarFallback></Avatar>
+                              <Avatar className="size-8">
+                                {k.avatar_url && <AvatarImage src={k.avatar_url} alt="" />}
+                                <AvatarFallback>{inicjaly(k.imie)}</AvatarFallback>
+                              </Avatar>
                               <div>
                                 <div className="font-medium">{k.imie}</div>
                                 <div className="text-xs text-muted-foreground">{k.email}</div>
@@ -328,7 +343,18 @@ export default function Klienci() {
                       </TableCell>
                     </TableRow>
                   ))}
-                  {widoczneKontakty.length === 0 && <TableRow><TableCell colSpan={5} className="py-8 text-center text-muted-foreground">Brak kontaktów — dodaj pierwszy.</TableCell></TableRow>}
+                  {widoczneKontakty.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={5}>
+                        <PustyStan
+                          ikona={Users}
+                          tytul="Brak kontaktów"
+                          opis="Klienci bez konta w panelu — zamówienia, zlecenia, vouchery."
+                          akcja={<Button size="sm" onClick={() => otworzKontakt(null)}><Plus className="size-4" /> Dodaj kontakt</Button>}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  )}
                 </TableBody>
               </Table>
             </CardContent>
@@ -407,6 +433,8 @@ export default function Klienci() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {dialogPotwierdzenia}
     </>
   );
 }

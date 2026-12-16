@@ -1,9 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Heart, MessageCircle, Upload, ShoppingBag, Trash2 } from "lucide-react";
+import { Heart, MessageCircle, Upload, ShoppingBag, Trash2, Images } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
+import { SkeletonKart } from "@/components/wczytywanie";
+import { PustyStan } from "@/components/pusty-stan";
+import { usePotwierdz } from "@/components/potwierdz";
 import { Card, CardContent } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -29,6 +33,7 @@ const KOLORY = [
 
 export default function Galeria() {
   const { profil } = useAuth();
+  const { potwierdz, dialogPotwierdzenia } = usePotwierdz();
   const [wpisy, setWpisy] = useState<Wpis[]>([]);
   const [reakcje, setReakcje] = useState<Reakcja[]>([]);
   const [laduje, setLaduje] = useState(true);
@@ -52,17 +57,24 @@ export default function Galeria() {
   const [komentarzeDla, setKomentarzeDla] = useState<Wpis | null>(null);
   const [nowyKomentarz, setNowyKomentarz] = useState("");
 
-  const [imiona, setImiona] = useState<Record<string, string>>({});
+  const [autorzy, setAutorzy] = useState<Record<string, { imie: string; avatar_url: string | null }>>({});
 
   const wczytaj = useCallback(async () => {
     const [ga, re, pp] = await Promise.all([
       supabase.from("galeria").select("*, profile(imie)").order("id", { ascending: false }),
       supabase.from("reakcje").select("*"),
-      supabase.from("profile_public").select("id, imie"),
+      supabase.from("profile_public").select("id, imie, avatar_url"),
     ]);
     setWpisy((ga.data as Wpis[]) ?? []);
     setReakcje((re.data as Reakcja[]) ?? []);
-    setImiona(Object.fromEntries(((pp.data as { id: string; imie: string }[]) ?? []).map((p) => [p.id, p.imie])));
+    setAutorzy(
+      Object.fromEntries(
+        (((pp.data as { id: string; imie: string; avatar_url: string | null }[]) ?? [])).map((p) => [
+          p.id,
+          { imie: p.imie, avatar_url: p.avatar_url },
+        ])
+      )
+    );
     setLaduje(false);
   }, []);
 
@@ -123,7 +135,7 @@ export default function Galeria() {
   }
 
   async function usun(g: Wpis) {
-    if (!confirm(`Usunąć „${g.tytul}” z galerii?`)) return;
+    if (!(await potwierdz({ tytul: `Usunąć „${g.tytul}” z galerii?`, opis: "Tego nie da się cofnąć." }))) return;
     const { error } = await supabase.from("galeria").delete().eq("id", g.id);
     if (error) setBlad(`Nie udało się usunąć: ${error.message}`);
     await wczytaj();
@@ -145,7 +157,20 @@ export default function Galeria() {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="font-semibold">{g.tytul}</div>
-                  <div className="text-xs text-muted-foreground">{g.autor_id === profil?.id ? "Ty" : imiona[g.autor_id] ?? g.profile?.imie ?? "Członkini pracowni"}</div>
+                  <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <Avatar size="sm">
+                      {(autorzy[g.autor_id]?.avatar_url ?? (g.autor_id === profil?.id ? profil?.avatar_url : null)) && (
+                        <AvatarImage
+                          src={(autorzy[g.autor_id]?.avatar_url ?? profil?.avatar_url) as string}
+                          alt=""
+                        />
+                      )}
+                      <AvatarFallback className="text-[10px]">
+                        {(autorzy[g.autor_id]?.imie ?? g.profile?.imie ?? "?").slice(0, 1).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span>{g.autor_id === profil?.id ? "Ty" : autorzy[g.autor_id]?.imie ?? g.profile?.imie ?? "Członkini pracowni"}</span>
+                  </div>
                 </div>
                 {g.na_sprzedaz && <Badge variant="secondary">{g.cena} zł</Badge>}
               </div>
@@ -161,12 +186,16 @@ export default function Galeria() {
           </Card>
         );
       })}
-      {rows.length === 0 && <p className="col-span-full py-8 text-center text-sm text-muted-foreground">Jeszcze pusto — opublikuj pierwszą pracę!</p>}
+      {rows.length === 0 && (
+        <div className="col-span-full">
+          <PustyStan ikona={Images} tytul="Galeria czeka na pierwszą pracę" opis="Opublikuj gotową pracę i pokaż ją całej pracowni." />
+        </div>
+      )}
     </div>
   );
 
   if (laduje) {
-    return <p className="py-12 text-center text-sm text-muted-foreground">Ładowanie galerii…</p>;
+    return <SkeletonKart ile={6} />;
   }
 
   return (
@@ -188,7 +217,7 @@ export default function Galeria() {
                   <Label htmlFor="gf">Zdjęcie pracy (opcjonalnie)</Label>
                   <Input id="gf" type="file" accept="image/*" capture="environment" disabled={foto.wgrywa} onChange={wybierzFoto} />
                   {foto.wgrywa && <p className="text-xs text-muted-foreground">Wgrywanie…</p>}
-                  {foto.blad && <p className="text-xs font-medium text-red-700">{foto.blad}</p>}
+                  {foto.blad && <p className="text-xs font-medium text-red-700 dark:text-red-400">{foto.blad}</p>}
                   {foto.url && <img src={foto.url} alt="Podgląd zdjęcia" className="h-20 w-20 rounded object-cover" />}
                 </div>
                 <div className="grid gap-2">
@@ -207,7 +236,7 @@ export default function Galeria() {
           </Dialog>
         }
       />
-      {blad && <p className="mb-4 border border-red-200 bg-red-50 p-3 text-sm text-red-700">{blad}</p>}
+      {blad && <p className="mb-4 border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-400/20 dark:bg-red-400/10 dark:text-red-400">{blad}</p>}
       <Tabs defaultValue="feed">
         <TabsList className="mb-4">
           <TabsTrigger value="feed">Feed pracowni</TabsTrigger>
@@ -227,7 +256,7 @@ export default function Galeria() {
           <div className="max-h-64 space-y-3 overflow-y-auto">
             {komentarzeDla && komentarze(komentarzeDla).map((k) => (
               <div key={k.id} className="rounded-lg bg-secondary px-3 py-2 text-sm">
-                <span className="mr-2 font-medium">{k.autor_id === profil?.id ? "Ty" : imiona[k.autor_id] ?? "Członkini"}</span>
+                <span className="mr-2 font-medium">{k.autor_id === profil?.id ? "Ty" : autorzy[k.autor_id]?.imie ?? "Członkini"}</span>
                 {k.tresc}
               </div>
             ))}
@@ -239,6 +268,7 @@ export default function Galeria() {
           </form>
         </DialogContent>
       </Dialog>
+      {dialogPotwierdzenia}
     </>
   );
 }

@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
+import { IkonaMotywu } from "@/components/motyw";
 
 export default function Logowanie() {
   const router = useRouter();
@@ -114,7 +115,8 @@ export default function Logowanie() {
 
   if (resetWyslany) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center px-4 py-12">
+      <div className="relative flex flex-1 flex-col items-center justify-center px-4 py-12">
+        <IkonaMotywu className="absolute right-4 top-4" />
         <div className="mb-8 text-center">
           <div className="mx-auto mb-4 size-14 rounded-full bg-primary" />
           <h1 className="text-3xl font-semibold tracking-tight">Panel Ceramika</h1>
@@ -142,7 +144,8 @@ export default function Logowanie() {
 
   if (wyslano) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center px-4 py-12">
+      <div className="relative flex flex-1 flex-col items-center justify-center px-4 py-12">
+        <IkonaMotywu className="absolute right-4 top-4" />
         <div className="mb-8 text-center">
           <div className="mx-auto mb-4 size-14 rounded-full bg-primary" />
           <h1 className="text-3xl font-semibold tracking-tight">Panel Ceramika</h1>
@@ -172,7 +175,8 @@ export default function Logowanie() {
   }
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center px-4 py-12">
+    <div className="relative flex flex-1 flex-col items-center justify-center px-4 py-12">
+      <IkonaMotywu className="absolute right-4 top-4" />
       <div className="mb-8 text-center">
         <div className="mx-auto mb-4 size-14 rounded-full bg-primary" />
         <h1 className="text-3xl font-semibold tracking-tight">Panel Ceramika</h1>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Search, Calculator, BookOpen } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
+import { SkeletonTabeli } from "@/components/wczytywanie";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -46,7 +47,7 @@ export default function Wiki() {
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input className="pl-9" placeholder="Szukaj w wiki…" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
-          {laduje && <p className="py-8 text-center text-sm text-muted-foreground">Ładowanie treści…</p>}
+          {laduje && <SkeletonTabeli wiersze={5} />}
           {!laduje && rows.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nic nie znalazłam. Zapytaj Buddy’ego — przekaże pytanie pracowni.</p>}
           <div className="space-y-6">
             {DZIALY.map((d) => {

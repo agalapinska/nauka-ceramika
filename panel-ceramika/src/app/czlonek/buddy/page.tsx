@@ -85,7 +85,7 @@ export default function Buddy() {
                 {m.rola === "buddy" && <Sparkles className="mb-1 size-3.5 opacity-60" />}
                 <p className="whitespace-pre-wrap">{m.tresc}</p>
                 {m.zrodlo && <Badge variant="outline" className="mt-2 bg-background">Źródło: {m.zrodlo}</Badge>}
-                {m.brak && <Badge className="mt-2 border-transparent bg-amber-100 text-amber-800">Przekazano pracowni</Badge>}
+                {m.brak && <Badge className="mt-2 border-transparent bg-amber-100 text-amber-800 dark:bg-amber-400/10 dark:text-amber-400">Przekazano pracowni</Badge>}
               </div>
             ))}
             {msgs.length <= 1 && (

@@ -104,7 +104,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     .slice(0, 2)
     .toUpperCase();
   return (
-    <AppShell nav={nav} rola="Członek" uzytkownik={{ imie, inicjaly, opis: profil?.abonament || "" }}>
+    <AppShell nav={nav} rola="Członek" uzytkownik={{ imie, inicjaly, opis: profil?.abonament || "", avatarUrl: profil?.avatar_url ?? null }}>
       {children}
     </AppShell>
   );

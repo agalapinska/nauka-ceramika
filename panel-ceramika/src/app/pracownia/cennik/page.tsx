@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
+import { SkeletonTabeli } from "@/components/wczytywanie";
+import { usePotwierdz } from "@/components/potwierdz";
+import { useToast } from "@/components/toast";
 import { maUprawnienie, useAuth } from "@/lib/auth";
 import { StatusBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,6 +24,8 @@ const pusteSzkliwo = { nazwa: "", typ: "fluidowe", porcja: "100", jednostka: "ml
 export default function Cennik() {
   const { profil } = useAuth();
   const moze = maUprawnienie(profil, "cennik");
+  const { potwierdz, dialogPotwierdzenia } = usePotwierdz();
+  const pokaz = useToast();
   const [loading, setLoading] = useState(true);
   const [c, setC] = useState<CennikRow | null>(null);
   const [szkliwa, setSzkliwa] = useState<SzkliwoCennik[]>([]);
@@ -50,6 +55,7 @@ export default function Cennik() {
     }).eq("id", c.id);
     await Promise.all(szkliwa.map((s) => supabase.from("szkliwa_cennik").update({ cena: s.cena, aktywne: s.aktywne }).eq("id", s.id)));
     setZapisano(true);
+    pokaz("Zapisano");
   }
 
   async function dodajSzkliwo() {
@@ -64,15 +70,16 @@ export default function Cennik() {
     });
     setOpen(false);
     setFormSzkliwa(pusteSzkliwo);
+    pokaz("Zapisano");
     wczytaj();
   }
   async function usunSzkliwo(s: SzkliwoCennik) {
-    if (!confirm(`Usunąć szkliwo „${s.nazwa}" z cennika?`)) return;
+    if (!(await potwierdz({ tytul: `Usunąć szkliwo „${s.nazwa}" z cennika?` }))) return;
     await supabase.from("szkliwa_cennik").delete().eq("id", s.id);
     wczytaj();
   }
 
-  if (loading || !c) return <p className="text-muted-foreground">Ładowanie…</p>;
+  if (loading || !c) return <SkeletonTabeli wiersze={5} />;
 
   const pole = (label: string, key: "glina_kg" | "biskwit_kg" | "szkliwny_kg" | "asap_procent" | "limit_polki_dni", suffix: string) => (
     <div className="grid gap-2">
@@ -90,7 +97,7 @@ export default function Cennik() {
       <PageHeader
         title="Cennik"
         description="Stawki za kilogram, które widzą członkowie przy zgłaszaniu prac. Zmiana działa od następnego zgłoszenia."
-        action={moze ? <Button onClick={zapisz} disabled={zapisano}>{zapisano ? "Zapisano" : "Zapisz cennik"}</Button> : <span className="text-xs text-muted-foreground">Podgląd — edycję włącza właściciel w zakładce Zespół</span>}
+        action={moze ? <Button onClick={zapisz} disabled={zapisano}>Zapisz cennik</Button> : <span className="text-xs text-muted-foreground">Podgląd — edycję włącza właściciel w zakładce Zespół</span>}
       />
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
@@ -179,6 +186,8 @@ export default function Cennik() {
         </Card>
       </div>
       <p className="mt-6 text-sm text-muted-foreground">Ceny warsztatów ustawisz w module <span className="font-medium">Warsztaty</span>.</p>
+
+      {dialogPotwierdzenia}
     </>
   );
 }

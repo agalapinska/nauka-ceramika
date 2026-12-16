@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { Search, Plus, Pencil, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
+import { SkeletonKart } from "@/components/wczytywanie";
+import { usePotwierdz } from "@/components/potwierdz";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,6 +21,7 @@ const pustyForm = { szkliwo: "", glina: "", stozek: "6", kolor: "oklch(0.75 0.08
 
 export default function Szkliwa() {
   const { profil } = useAuth();
+  const { potwierdz, dialogPotwierdzenia } = usePotwierdz();
   const [loading, setLoading] = useState(true);
   const [wpisy, setWpisy] = useState<WpisBiblioteki[]>([]);
   const [q, setQ] = useState("");
@@ -64,12 +67,12 @@ export default function Szkliwa() {
     wczytaj();
   }
   async function usun(w: WpisBiblioteki) {
-    if (!confirm(`Usunąć wpis „${w.szkliwo} na ${w.glina}"?`)) return;
+    if (!(await potwierdz({ tytul: `Usunąć wpis „${w.szkliwo} na ${w.glina}"?` }))) return;
     await supabase.from("biblioteka_szkliw").delete().eq("id", w.id);
     wczytaj();
   }
 
-  if (loading) return <p className="text-muted-foreground">Ładowanie…</p>;
+  if (loading) return <SkeletonKart ile={6} />;
 
   const rows = wpisy.filter((b) => `${b.szkliwo} ${b.glina}`.toLowerCase().includes(q.toLowerCase()));
 
@@ -158,6 +161,8 @@ export default function Szkliwa() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {dialogPotwierdzenia}
     </>
   );
 }

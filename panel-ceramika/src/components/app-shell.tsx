@@ -7,24 +7,28 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
+import { PrzelacznikMotywu } from "@/components/motyw";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon };
 
 type Props = {
   nav: NavItem[];
   rola: string;
-  uzytkownik: { imie: string; inicjaly: string; opis: string };
+  uzytkownik: { imie: string; inicjaly: string; opis: string; avatarUrl?: string | null };
+  /** Opcjonalne liczniki przy pozycjach nav (klucz = href), np. wypały w toku. */
+  liczniki?: Record<string, number>;
   children: React.ReactNode;
 };
 
-function Nav({ nav, pathname, onClick }: { nav: NavItem[]; pathname: string; onClick?: () => void }) {
+function Nav({ nav, pathname, liczniki, onClick }: { nav: NavItem[]; pathname: string; liczniki?: Record<string, number>; onClick?: () => void }) {
   return (
     <nav className="flex flex-col gap-1">
       {nav.map((item) => {
         const active = pathname === item.href;
+        const licznik = liczniki?.[item.href];
         return (
           <Link
             key={item.href}
@@ -36,7 +40,17 @@ function Nav({ nav, pathname, onClick }: { nav: NavItem[]; pathname: string; onC
             )}
           >
             <item.icon className="size-4" />
-            {item.label}
+            <span className="flex-1">{item.label}</span>
+            {!!licznik && (
+              <span
+                className={cn(
+                  "min-w-5 rounded-full px-1.5 py-0.5 text-center text-[11px] font-semibold tabular-nums",
+                  active ? "bg-sidebar-primary-foreground/20" : "bg-secondary text-secondary-foreground"
+                )}
+              >
+                {licznik}
+              </span>
+            )}
           </Link>
         );
       })}
@@ -44,7 +58,7 @@ function Nav({ nav, pathname, onClick }: { nav: NavItem[]; pathname: string; onC
   );
 }
 
-export function AppShell({ nav, rola, uzytkownik, children }: Props) {
+export function AppShell({ nav, rola, uzytkownik, liczniki, children }: Props) {
   const pathname = usePathname();
   const router = useRouter();
   const { wyloguj } = useAuth();
@@ -58,11 +72,12 @@ export function AppShell({ nav, rola, uzytkownik, children }: Props) {
         </div>
       </div>
       <div className="mt-4 flex-1">
-        <Nav nav={nav} pathname={pathname} />
+        <Nav nav={nav} pathname={pathname} liczniki={liczniki} />
       </div>
       <div className="mt-4 border-t pt-4">
         <div className="flex items-center gap-3 px-3">
           <Avatar>
+            {uzytkownik.avatarUrl && <AvatarImage src={uzytkownik.avatarUrl} alt="" />}
             <AvatarFallback>{uzytkownik.inicjaly}</AvatarFallback>
           </Avatar>
           <div className="min-w-0">
@@ -70,7 +85,10 @@ export function AppShell({ nav, rola, uzytkownik, children }: Props) {
             <div className="truncate text-xs text-muted-foreground">{uzytkownik.opis}</div>
           </div>
         </div>
-        <Button render={<Link href="/konto/" />} nativeButton={false} variant="ghost" size="sm" className="mt-3 w-full justify-start">
+        <div className="mt-3">
+          <PrzelacznikMotywu />
+        </div>
+        <Button render={<Link href="/konto/" />} nativeButton={false} variant="ghost" size="sm" className="w-full justify-start">
           <UserRound className="size-4" /> Moje konto
         </Button>
         <Button

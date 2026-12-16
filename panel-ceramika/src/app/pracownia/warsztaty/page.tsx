@@ -1,8 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Pencil, Trash2, ChevronDown, ChevronUp, UserPlus } from "lucide-react";
+import { Plus, Pencil, Trash2, ChevronDown, ChevronUp, UserPlus, CalendarDays } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
+import { SkeletonTabeli } from "@/components/wczytywanie";
+import { PustyStan } from "@/components/pusty-stan";
+import { usePotwierdz } from "@/components/potwierdz";
+import { useToast } from "@/components/toast";
 import { maUprawnienie, useAuth } from "@/lib/auth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -28,6 +32,8 @@ const pustyZapis = { czlonekId: "", imie: "", email: "" };
 export default function WarsztatyPracowni() {
   const { profil } = useAuth();
   const moze = maUprawnienie(profil, "warsztaty");
+  const { potwierdz, dialogPotwierdzenia } = usePotwierdz();
+  const pokaz = useToast();
   const [loading, setLoading] = useState(true);
   const [warsztaty, setWarsztaty] = useState<Warsztat[]>([]);
   const [zapisy, setZapisy] = useState<ZapisWarsztat[]>([]);
@@ -74,10 +80,11 @@ export default function WarsztatyPracowni() {
     if (edytowany) await supabase.from("warsztaty").update(rekord).eq("id", edytowany.id);
     else await supabase.from("warsztaty").insert(rekord);
     setOpen(false);
+    pokaz("Zapisano");
     wczytaj();
   }
   async function usunWarsztat(w: Warsztat) {
-    if (!confirm(`Usunąć warsztat „${w.tytul}" wraz z zapisami?`)) return;
+    if (!(await potwierdz({ tytul: `Usunąć warsztat „${w.tytul}"?`, opis: "Usunie też wszystkie zapisy uczestników." }))) return;
     await supabase.from("zapisy_warsztaty").delete().eq("warsztat_id", w.id);
     await supabase.from("warsztaty").delete().eq("id", w.id);
     wczytaj();
@@ -98,10 +105,11 @@ export default function WarsztatyPracowni() {
     if (!imie) return;
     await supabase.from("zapisy_warsztaty").insert({ warsztat_id: warsztatId, czlonek_id: czlonek?.id ?? null, imie, email, oplacone: false, obecnosc: false });
     setNowyZapis(pustyZapis);
+    pokaz("Zapisano");
     wczytaj();
   }
 
-  if (loading) return <p className="text-muted-foreground">Ładowanie…</p>;
+  if (loading) return <SkeletonTabeli wiersze={4} />;
 
   return (
     <>
@@ -228,8 +236,17 @@ export default function WarsztatyPracowni() {
             </Card>
           );
         })}
-        {warsztaty.length === 0 && <p className="py-8 text-center text-muted-foreground">Brak warsztatów — dodaj pierwszy.</p>}
+        {warsztaty.length === 0 && (
+          <PustyStan
+            ikona={CalendarDays}
+            tytul="Brak warsztatów"
+            opis="Dodaj pierwszy warsztat — terminy i zapisy pojawią się tutaj."
+            akcja={moze ? <Button size="sm" onClick={otworzNowy}><Plus className="size-4" /> Nowy warsztat</Button> : undefined}
+          />
+        )}
       </div>
+
+      {dialogPotwierdzenia}
     </>
   );
 }

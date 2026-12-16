@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, ClipboardCheck, CalendarClock, Plus, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
+import { SkeletonKart } from "@/components/wczytywanie";
+import { usePotwierdz } from "@/components/potwierdz";
+import { useToast } from "@/components/toast";
 import { maUprawnienie, useAuth } from "@/lib/auth";
 import { StatusBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,6 +31,8 @@ const pustaPozycja = { nazwa: "", typ: "proszkowe", jednostka: "g", stan: "0", s
 export default function Magazyn() {
   const { profil } = useAuth();
   const moze = maUprawnienie(profil, "magazyn");
+  const { potwierdz, dialogPotwierdzenia } = usePotwierdz();
+  const pokaz = useToast();
   const [loading, setLoading] = useState(true);
   const [magazyn, setMagazyn] = useState<PozycjaMagazynu[]>([]);
   const [przeglady, setPrzeglady] = useState<Przeglad[]>([]);
@@ -75,6 +80,7 @@ export default function Magazyn() {
       })
     );
     setOpen(false);
+    pokaz("Zapisano");
     wczytaj();
   }
 
@@ -91,10 +97,11 @@ export default function Magazyn() {
     });
     setDodajOpen(false);
     setFormPozycji(pustaPozycja);
+    pokaz("Zapisano");
     wczytaj();
   }
   async function usunPozycje(p: PozycjaMagazynu) {
-    if (!confirm(`Usunąć „${p.nazwa}" z magazynu?`)) return;
+    if (!(await potwierdz({ tytul: `Usunąć „${p.nazwa}" z magazynu?` }))) return;
     await supabase.from("magazyn").delete().eq("id", p.id);
     wczytaj();
   }
@@ -179,7 +186,7 @@ export default function Magazyn() {
     </Dialog>
   );
 
-  if (loading) return <p className="text-muted-foreground">Ładowanie…</p>;
+  if (loading) return <SkeletonKart ile={4} />;
 
   return (
     <>
@@ -190,9 +197,9 @@ export default function Magazyn() {
       />
 
       {czasNaPrzeglad ? (
-        <Card className="mb-6 border-amber-200 bg-amber-50">
+        <Card className="mb-6 border-amber-200 bg-amber-50 dark:border-amber-400/20 dark:bg-amber-400/10">
           <CardHeader className="flex flex-row items-start gap-3">
-            <CalendarClock className="mt-0.5 size-5 text-amber-600" />
+            <CalendarClock className="mt-0.5 size-5 text-amber-600 dark:text-amber-400" />
             <div className="flex-1">
               <CardTitle className="text-base">
                 {ostatni ? `Sprawdź magazyn — ostatni przegląd ${dniOdPrzegladu} dni temu (${fmt(ostatni)})` : "Zrób pierwszy przegląd magazynu"}
@@ -202,9 +209,9 @@ export default function Magazyn() {
           </CardHeader>
         </Card>
       ) : (
-        <Card className="mb-6 border-emerald-200 bg-emerald-50">
+        <Card className="mb-6 border-emerald-200 bg-emerald-50 dark:border-emerald-400/20 dark:bg-emerald-400/10">
           <CardHeader className="flex flex-row items-center gap-3">
-            <ClipboardCheck className="size-5 text-emerald-700" />
+            <ClipboardCheck className="size-5 text-emerald-700 dark:text-emerald-400" />
             <div>
               <CardTitle className="text-base">Magazyn sprawdzony {fmt(ostatni)}</CardTitle>
               <CardDescription>Następny przegląd za {CYKL_PRZEGLADU_DNI - (dniOdPrzegladu ?? 0)} dni.</CardDescription>
@@ -216,7 +223,7 @@ export default function Magazyn() {
       {ostrzezenia.length > 0 && (
         <Card className="mb-6">
           <CardHeader className="flex flex-row items-start gap-3">
-            <AlertTriangle className="mt-0.5 size-5 text-amber-600" />
+            <AlertTriangle className="mt-0.5 size-5 text-amber-600 dark:text-amber-400" />
             <div>
               <CardTitle className="text-base">Zamów: {ostrzezenia.map((o) => o.nazwa).join(", ")}</CardTitle>
               <CardDescription>
@@ -245,7 +252,7 @@ export default function Magazyn() {
                       <StatusBadge value={p.typ} />
                     </div>
                     <div className="flex items-center gap-1">
-                      {p.ostrzezenie ? <Badge className="border-transparent bg-amber-100 text-amber-800">Zamów</Badge> : <Badge variant="secondary">OK</Badge>}
+                      {p.ostrzezenie ? <Badge className="border-transparent bg-amber-100 text-amber-800 dark:bg-amber-400/10 dark:text-amber-400">Zamów</Badge> : <Badge variant="secondary">OK</Badge>}
                       <Button size="icon" variant="ghost" aria-label="Usuń pozycję" onClick={() => usunPozycje(p)}><Trash2 className="size-4" /></Button>
                     </div>
                   </CardHeader>
@@ -317,6 +324,8 @@ export default function Magazyn() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {dialogPotwierdzenia}
     </>
   );
 }

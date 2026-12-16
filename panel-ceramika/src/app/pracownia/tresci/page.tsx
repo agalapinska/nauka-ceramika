@@ -1,8 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, FileText, PlayCircle, HelpCircle, GraduationCap, Pencil, Trash2 } from "lucide-react";
+import { Plus, FileText, PlayCircle, HelpCircle, GraduationCap, Pencil, Trash2, BookOpen } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
+import { SkeletonTabeli } from "@/components/wczytywanie";
+import { PustyStan } from "@/components/pusty-stan";
+import { usePotwierdz } from "@/components/potwierdz";
+import { useToast } from "@/components/toast";
 import { maUprawnienie, useAuth } from "@/lib/auth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -28,6 +32,8 @@ function fmtData(d: string) {
 export default function Tresci() {
   const { profil } = useAuth();
   const moze = maUprawnienie(profil, "tresci");
+  const { potwierdz, dialogPotwierdzenia } = usePotwierdz();
+  const pokaz = useToast();
   const [loading, setLoading] = useState(true);
   const [tresci, setTresci] = useState<Tresc[]>([]);
   const [pytania, setPytania] = useState<PytanieZAutorem[]>([]);
@@ -58,10 +64,11 @@ export default function Tresci() {
     if (edytowana) await supabase.from("tresci").update(rekord).eq("id", edytowana.id);
     else await supabase.from("tresci").insert(rekord);
     setOpen(false);
+    pokaz("Zapisano");
     wczytaj();
   }
   async function usun(t: Tresc) {
-    if (!confirm(`Usunąć treść „${t.tytul}"?`)) return;
+    if (!(await potwierdz({ tytul: `Usunąć treść „${t.tytul}"?` }))) return;
     await supabase.from("tresci").delete().eq("id", t.id);
     wczytaj();
   }
@@ -74,10 +81,11 @@ export default function Tresci() {
       await supabase.from("tresci").insert({ typ: "faq", tytul: p.tresc, opis: tekst.slice(0, 120), body: tekst });
     }
     setOdpowiedzi((o) => ({ ...o, [p.id]: "" }));
+    pokaz("Zapisano");
     wczytaj();
   }
 
-  if (loading) return <p className="text-muted-foreground">Ładowanie…</p>;
+  if (loading) return <SkeletonTabeli wiersze={4} />;
 
   const otwarte = pytania.filter((p) => p.status === "otwarte");
   const odpowiedziane = pytania.filter((p) => p.status === "odpowiedziane");
@@ -117,7 +125,16 @@ export default function Tresci() {
                 </Card>
               );
             })}
-            {tresci.length === 0 && <p className="text-muted-foreground">Brak treści — dodaj pierwszą.</p>}
+            {tresci.length === 0 && (
+              <div className="md:col-span-2">
+                <PustyStan
+                  ikona={BookOpen}
+                  tytul="Brak treści"
+                  opis="Instrukcje, tutoriale, kursy i FAQ — dodaj pierwszą treść dla członków."
+                  akcja={moze ? <Button size="sm" onClick={() => otworz(null)}><Plus className="size-4" /> Nowa treść</Button> : undefined}
+                />
+              </div>
+            )}
           </div>
         </TabsContent>
         <TabsContent value="pytania">
@@ -202,6 +219,8 @@ export default function Tresci() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {dialogPotwierdzenia}
     </>
   );
 }

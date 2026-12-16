@@ -25,6 +25,7 @@ export type Profil = {
   id: string;
   pracownia_id: string | null;
   uprawnienia: Partial<Record<Uprawnienie, boolean>>;
+  avatar_url: string | null;
   imie: string;
   email: string;
   rola: Rola;

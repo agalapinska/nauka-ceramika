@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Award, Trophy, Lock, ChevronDown, ChevronUp } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
+import { SkeletonKart } from "@/components/wczytywanie";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -54,7 +55,7 @@ export default function Kursy() {
   }
 
   if (laduje) {
-    return <p className="py-12 text-center text-sm text-muted-foreground">Ładowanie kursów…</p>;
+    return <SkeletonKart ile={3} />;
   }
 
   return (

@@ -1,8 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { Receipt } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
 import { StatusBadge } from "@/components/status-badge";
+import { SkeletonTabeli } from "@/components/wczytywanie";
+import { PustyStan } from "@/components/pusty-stan";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -70,7 +73,13 @@ export default function Rachunek() {
                 <TableCell><StatusBadge value={p.oplacone ? "opłacone" : "do zapłaty"} /></TableCell>
               </TableRow>
             ))}
-            {rows.length === 0 && <TableRow><TableCell colSpan={6} className="py-8 text-center text-muted-foreground">Brak pozycji</TableCell></TableRow>}
+            {rows.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={6}>
+                  <PustyStan ikona={Receipt} tytul="Nic do zapłaty" opis="Pozycje pojawią się tutaj po Twoich zgłoszeniach gliny i wypałów." />
+                </TableCell>
+              </TableRow>
+            )}
           </TableBody>
         </Table>
       </CardContent>
@@ -78,7 +87,7 @@ export default function Rachunek() {
   );
 
   if (laduje || !cennik) {
-    return <p className="py-12 text-center text-sm text-muted-foreground">Ładowanie rachunku…</p>;
+    return <SkeletonTabeli wiersze={6} />;
   }
 
   return (

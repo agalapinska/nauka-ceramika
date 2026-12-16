@@ -2,9 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Plus, Camera, Bell, Flame, Scale, Receipt, Trash2, Search } from "lucide-react";
+import { Plus, Camera, Bell, Flame, Scale, Receipt, Trash2, Search, Palette } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
 import { StatusBadge } from "@/components/status-badge";
+import { SkeletonKart } from "@/components/wczytywanie";
+import { PustyStan } from "@/components/pusty-stan";
+import { usePotwierdz } from "@/components/potwierdz";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -28,6 +31,7 @@ const dzis = () => new Date().toISOString().slice(0, 10);
 
 export default function MojePrace() {
   const { profil } = useAuth();
+  const { potwierdz, dialogPotwierdzenia } = usePotwierdz();
   const [prace, setPrace] = useState<Praca[]>([]);
   const [wypaly, setWypaly] = useState<Wypal[]>([]);
   const [zgloszonaZguba, setZgloszonaZguba] = useState<number | null>(null);
@@ -122,7 +126,7 @@ export default function MojePrace() {
   }
 
   async function usunPrace(p: Praca) {
-    if (!confirm(`Usunąć pracę „${p.tytul}”?`)) return;
+    if (!(await potwierdz({ tytul: `Usunąć pracę „${p.tytul}”?`, opis: "Tego nie da się cofnąć." }))) return;
     const { error } = await supabase.from("prace").delete().eq("id", p.id);
     if (error) setBlad(`Nie udało się usunąć: ${error.message}`);
     await wczytaj();
@@ -215,7 +219,7 @@ export default function MojePrace() {
   }
 
   if (laduje || !cennik) {
-    return <p className="py-12 text-center text-sm text-muted-foreground">Ładowanie prac…</p>;
+    return <SkeletonKart ile={4} />;
   }
 
   return (
@@ -261,21 +265,28 @@ export default function MojePrace() {
         }
       />
 
-      {blad && <p className="mb-4 border border-red-200 bg-red-50 p-3 text-sm text-red-700">{blad}</p>}
+      {blad && <p className="mb-4 border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-400/20 dark:bg-red-400/10 dark:text-red-400">{blad}</p>}
 
       {doOdbioru.length > 0 && (
-        <Card className="mb-6 border-emerald-200 bg-emerald-50">
+        <Card className="mb-6 border-emerald-200 bg-emerald-50 dark:border-emerald-400/20 dark:bg-emerald-400/10">
           <CardHeader className="flex flex-row items-center gap-3">
-            <Bell className="size-5 text-emerald-700" />
+            <Bell className="size-5 text-emerald-700 dark:text-emerald-400" />
             <div><CardTitle className="text-base">Praca po wypale — do odbioru!</CardTitle><CardDescription>{doOdbioru.map((p) => p.tytul).join(", ")} czeka na półce odbiorczej.</CardDescription></div>
           </CardHeader>
         </Card>
       )}
 
       {prace.length === 0 && (
-        <Card className="border-dashed">
-          <CardHeader><CardTitle className="text-base">Jeszcze tu pusto</CardTitle><CardDescription>Dodaj pierwszą pracę przyciskiem „Nowa praca” — od razu policzymy glinę na rachunek.</CardDescription></CardHeader>
-        </Card>
+        <PustyStan
+          ikona={Palette}
+          tytul="Nie masz jeszcze prac"
+          opis="Dodaj pierwszą pracę, a policzymy glinę i wypały za Ciebie."
+          akcja={
+            <Button onClick={() => setOpenNowa(true)}>
+              <Plus className="size-4" /> Nowa praca
+            </Button>
+          }
+        />
       )}
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -300,7 +311,7 @@ export default function MojePrace() {
                   <div>
                     <div className="mb-1 flex justify-between text-xs text-muted-foreground"><span>{w.asap ? "ASAP" : "standard"} · oddane {fmt(w.data)} · <StatusBadge value={w.status} className="text-[10px]" /></span><span>{prog.procent}%</span></div>
                     <Progress value={prog.procent} />
-                    {naPolce > 0 && <p className={`mt-1 text-xs ${naPolce > cennik.limit_polki_dni ? "text-red-700" : "text-muted-foreground"}`}>Na półce od {naPolce} dni{naPolce > cennik.limit_polki_dni ? ` — ponad limit ${cennik.limit_polki_dni} dni` : ""}</p>}
+                    {naPolce > 0 && <p className={`mt-1 text-xs ${naPolce > cennik.limit_polki_dni ? "text-red-700 dark:text-red-400" : "text-muted-foreground"}`}>Na półce od {naPolce} dni{naPolce > cennik.limit_polki_dni ? ` — ponad limit ${cennik.limit_polki_dni} dni` : ""}</p>}
                   </div>
                 )}
                 {p.notatka && <p className="text-sm">{p.notatka}</p>}
@@ -331,7 +342,7 @@ export default function MojePrace() {
                   )
                 )}
                 {zgloszonaZguba === p.id && (
-                  <p className="text-xs font-medium text-green-700">Daliśmy znać pracowni — poszukają i odezwą się.</p>
+                  <p className="text-xs font-medium text-green-700 dark:text-green-400">Daliśmy znać pracowni — poszukają i odezwą się.</p>
                 )}
               </CardContent>
             </Card>
@@ -349,7 +360,7 @@ export default function MojePrace() {
                   <Label htmlFor="foto1" className="flex items-center gap-2"><Scale className="size-4 text-muted-foreground" /> Zdjęcie pracy na wadze</Label>
                   <Input id="foto1" type="file" accept="image/*" capture="environment" disabled={foto.wgrywa} onChange={wybierzFoto} />
                   {foto.wgrywa && <p className="text-xs text-muted-foreground">Wgrywanie…</p>}
-                  {foto.blad && <p className="text-xs font-medium text-red-700">{foto.blad}</p>}
+                  {foto.blad && <p className="text-xs font-medium text-red-700 dark:text-red-400">{foto.blad}</p>}
                   {foto.url && <img src={foto.url} alt="Zdjęcie pracy na wadze" className="h-20 w-20 rounded object-cover" />}
                 </div>
                 <div className="grid gap-2"><Label htmlFor="kg1">Waga (kg)</Label><Input id="kg1" type="number" step="0.05" placeholder="np. 0.55" value={f1.kg} onChange={(e) => setF1({ ...f1, kg: e.target.value })} /></div>
@@ -369,7 +380,7 @@ export default function MojePrace() {
                   <Label htmlFor="foto2" className="flex items-center gap-2"><Scale className="size-4 text-muted-foreground" /> Zdjęcie biskwitu na wadze</Label>
                   <Input id="foto2" type="file" accept="image/*" capture="environment" disabled={foto.wgrywa} onChange={wybierzFoto} />
                   {foto.wgrywa && <p className="text-xs text-muted-foreground">Wgrywanie…</p>}
-                  {foto.blad && <p className="text-xs font-medium text-red-700">{foto.blad}</p>}
+                  {foto.blad && <p className="text-xs font-medium text-red-700 dark:text-red-400">{foto.blad}</p>}
                   {foto.url && <img src={foto.url} alt="Zdjęcie biskwitu na wadze" className="h-20 w-20 rounded object-cover" />}
                 </div>
                 <div className="grid gap-2"><Label htmlFor="kg2">Waga biskwitu (kg)</Label><Input id="kg2" type="number" step="0.05" value={f2.kg} onChange={(e) => setF2({ ...f2, kg: e.target.value })} /></div>
@@ -398,6 +409,7 @@ export default function MojePrace() {
           )}
         </DialogContent>
       </Dialog>
+      {dialogPotwierdzenia}
     </>
   );
 }

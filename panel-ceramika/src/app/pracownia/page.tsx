@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Flame, Users, TrendingUp, AlertTriangle, ArrowRight, MessageCircleQuestion, BellRing, Plus, Download, CalendarDays } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
 import { StatusBadge } from "@/components/status-badge";
+import { SkeletonKart } from "@/components/wczytywanie";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,6 +41,7 @@ export default function Pulpit() {
   const [nowyTekst, setNowyTekst] = useState("");
   const [nowyTermin, setNowyTermin] = useState(DZIS);
   const [miesiac, setMiesiac] = useState(DZIS.slice(0, 7));
+  const [stanNa, setStanNa] = useState("");
 
   async function wczytaj() {
     const [w, p, pr, c, sc, op, mg, py, pp, wa, za] = await Promise.all([
@@ -66,6 +68,7 @@ export default function Pulpit() {
     setPrzypomnienia(pp.data ?? []);
     setWarsztaty(wa.data ?? []);
     setZapisy(za.data ?? []);
+    setStanNa(new Date().toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" }));
     setLoading(false);
   }
   useEffect(() => { wczytaj(); }, []);
@@ -126,7 +129,7 @@ export default function Pulpit() {
     URL.revokeObjectURL(url);
   }
 
-  if (loading) return <p className="text-muted-foreground">Ładowanie…</p>;
+  if (loading) return <SkeletonKart ile={4} />;
 
   const kpi = [
     { label: "Wypały w toku", value: aktywne.length, hint: `${doOdbioru} do odbioru`, icon: Flame },
@@ -140,7 +143,7 @@ export default function Pulpit() {
 
   return (
     <>
-      <PageHeader title="Dzień dobry!" description={`${new Date().toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} — co się dzieje w pracowni.`} />
+      <PageHeader title="Dzień dobry!" description={`${new Date().toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} — co się dzieje w pracowni.${stanNa ? ` · stan na ${stanNa}` : ""}`} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {kpi.map((k) => (
           <Card key={k.label}>

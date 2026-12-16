@@ -3,6 +3,10 @@
 import { useEffect, useState } from "react";
 import { Link2, Copy, Check, Users2, UserMinus } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
+import { SkeletonTabeli } from "@/components/wczytywanie";
+import { PustyStan } from "@/components/pusty-stan";
+import { usePotwierdz } from "@/components/potwierdz";
+import { useToast } from "@/components/toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -55,6 +59,8 @@ function LinkPracownika() {
 
 export default function Zespol() {
   const { profil } = useAuth();
+  const { potwierdz, dialogPotwierdzenia } = usePotwierdz();
+  const pokaz = useToast();
   const [loading, setLoading] = useState(true);
   const [pracownicy, setPracownicy] = useState<Profil[]>([]);
 
@@ -69,11 +75,13 @@ export default function Zespol() {
     const uprawnienia = { ...p.uprawnienia, [klucz]: v };
     setPracownicy((lista) => lista.map((x) => (x.id === p.id ? { ...x, uprawnienia } : x)));
     await supabase.from("profile").update({ uprawnienia }).eq("id", p.id);
+    pokaz("Uprawnienia zapisane");
   }
 
   async function przeniesDoCzlonkow(p: Profil) {
-    if (!confirm(`Przenieść ${p.imie} do członków? Straci dostęp do panelu pracowni.`)) return;
+    if (!(await potwierdz({ tytul: `Przenieść ${p.imie} do członków?`, opis: "Straci dostęp do panelu pracowni.", przycisk: "Przenieś" }))) return;
     await supabase.from("profile").update({ rola: "czlonek", uprawnienia: {} }).eq("id", p.id);
+    pokaz("Przeniesiono do członków");
     wczytaj();
   }
 
@@ -86,7 +94,7 @@ export default function Zespol() {
     );
   }
 
-  if (loading) return <p className="text-muted-foreground">Ładowanie…</p>;
+  if (loading) return <SkeletonTabeli wiersze={4} />;
 
   return (
     <>
@@ -98,12 +106,12 @@ export default function Zespol() {
 
       {pracownicy.length === 0 && (
         <Card>
-          <CardContent className="flex flex-col items-center gap-2 py-10 text-center">
-            <Users2 className="size-8 text-muted-foreground" />
-            <p className="font-medium">Brak pracowników</p>
-            <p className="max-w-md text-sm text-muted-foreground">
-              Wyślij osobie z zespołu link zaproszenia powyżej — po rejestracji pojawi się tutaj i ustawisz jej uprawnienia.
-            </p>
+          <CardContent>
+            <PustyStan
+              ikona={Users2}
+              tytul="Brak pracowników"
+              opis="Wyślij osobie z zespołu link zaproszenia powyżej — po rejestracji pojawi się tutaj i ustawisz jej uprawnienia."
+            />
           </CardContent>
         </Card>
       )}
@@ -140,6 +148,8 @@ export default function Zespol() {
           </Card>
         ))}
       </div>
+
+      {dialogPotwierdzenia}
     </>
   );
 }

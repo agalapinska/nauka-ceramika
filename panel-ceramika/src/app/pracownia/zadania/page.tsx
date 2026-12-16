@@ -2,9 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Plus, Flame, Truck, ShoppingBag, Users, Trash2 } from "lucide-react";
+import { Plus, Flame, Truck, ShoppingBag, Users, Trash2, CheckCircle2 } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
 import { StatusBadge } from "@/components/status-badge";
+import { SkeletonTabeli } from "@/components/wczytywanie";
+import { PustyStan } from "@/components/pusty-stan";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -98,7 +100,7 @@ export default function Zadania() {
   const liczby = Object.fromEntries(kategorieZadan.map((k) => [k.id, wszystkie.filter((z) => z.kategoria === k.id && !z.zrobione).length])) as Record<KategoriaZadania, number>;
   const widoczne = wszystkie.filter((z) => (filtr === "wszystko" || z.kategoria === filtr) && (pokazZrobione || !z.zrobione));
 
-  if (loading) return <p className="text-muted-foreground">Ładowanie…</p>;
+  if (loading) return <SkeletonTabeli wiersze={6} />;
 
   return (
     <>
@@ -187,7 +189,11 @@ export default function Zadania() {
                 </li>
               );
             })}
-            {widoczne.length === 0 && <li className="px-4 py-8 text-center text-sm text-muted-foreground">Nic do zrobienia w tej kategorii.</li>}
+            {widoczne.length === 0 && (
+              <li>
+                <PustyStan ikona={CheckCircle2} tytul="Wszystko zrobione" opis="Nic do zrobienia w tej kategorii." />
+              </li>
+            )}
           </ul>
         </CardContent>
       </Card>

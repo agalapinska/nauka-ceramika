@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Truck, Search, X, Check } from "lucide-react";
+import { Plus, Truck, Search, X, Check, Flame, List, LayoutGrid, ImageOff } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
 import { StatusBadge } from "@/components/status-badge";
+import { SkeletonTabeli } from "@/components/wczytywanie";
+import { PustyStan } from "@/components/pusty-stan";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,9 +17,15 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/lib/supabase";
 import { terminDomyslny, DOMYSLNY_TERMIN_DNI } from "@/lib/rachunek";
-import type { Cennik, Praca, Profil, StatusWypalu, SzkliwoCennik, WypalZPraca } from "@/lib/types";
+import type { Cennik, Praca, Profil, StatusWypalu, SzkliwoCennik, Wypal, WypalZPraca } from "@/lib/types";
 
 const DZIS = new Date().toISOString().slice(0, 10);
+
+/** Wypał z pracą rozszerzoną o zdjęcie (potrzebne w widoku kafelków). */
+type WypalZFoto = Wypal & {
+  prace: Pick<Praca, "tytul" | "glina_kg" | "foto_url"> | null;
+  profile: Pick<Profil, "imie" | "email"> | null;
+};
 
 function nastepnyStatus(w: WypalZPraca): StatusWypalu | null {
   switch (w.status) {
@@ -44,7 +52,8 @@ const pustyForm = { czlonekId: "", pracaId: "", etap: "1", kg: "0.5", asap: fals
 
 export default function Wypaly() {
   const [loading, setLoading] = useState(true);
-  const [wypaly, setWypaly] = useState<WypalZPraca[]>([]);
+  const [wypaly, setWypaly] = useState<WypalZFoto[]>([]);
+  const [widok, setWidok] = useState<"lista" | "kafelki">("lista");
   const [sortKier, setSortKier] = useState<"najnowsze" | "najstarsze">("najnowsze");
   const [odDaty, setOdDaty] = useState("");
   const [tylkoZgubione, setTylkoZgubione] = useState(false);
@@ -58,13 +67,13 @@ export default function Wypaly() {
 
   async function wczytaj() {
     const [w, p, pr, c, sc] = await Promise.all([
-      supabase.from("wypaly").select("*, prace(tytul, glina_kg), profile(imie, email)").order("data", { ascending: false }),
+      supabase.from("wypaly").select("*, prace(tytul, glina_kg, foto_url), profile(imie, email)").order("data", { ascending: false }),
       supabase.from("profile").select("*").eq("rola", "czlonek").order("imie"),
       supabase.from("prace").select("*"),
       supabase.from("cennik").select("*").limit(1).single(),
       supabase.from("szkliwa_cennik").select("*").eq("aktywne", true).order("nazwa"),
     ]);
-    setWypaly((w.data as WypalZPraca[]) ?? []);
+    setWypaly((w.data as unknown as WypalZFoto[]) ?? []);
     setCzlonkowie(p.data ?? []);
     setPrace(pr.data ?? []);
     setCennik(c.data ?? null);
@@ -72,6 +81,14 @@ export default function Wypaly() {
     setLoading(false);
   }
   useEffect(() => { wczytaj(); }, []);
+
+  useEffect(() => {
+    if (localStorage.getItem("wypaly-widok") === "kafelki") setWidok("kafelki");
+  }, []);
+  function zmienWidok(w: "lista" | "kafelki") {
+    setWidok(w);
+    localStorage.setItem("wypaly-widok", w);
+  }
 
   function cenaWypalu(w: WypalZPraca) {
     if (!cennik) return 0;
@@ -126,7 +143,19 @@ export default function Wypaly() {
 
   const praceCzlonka = prace.filter((p) => p.czlonek_id === form.czlonekId);
 
-  const lista = (rows: WypalZPraca[]) => (
+  /** Wspólne przyciski akcji wypału (lista i kafelki). */
+  const akcje = (w: WypalZFoto) => (
+    <div className="flex justify-end gap-1">
+      {w.zgubiony && (
+        <Button size="sm" variant="outline" onClick={() => znalezione(w)}><Check className="size-3.5" /> Znalezione</Button>
+      )}
+      {w.status !== "rozliczone" && (
+        <Button size="sm" variant="ghost" onClick={() => dalej(w)}>{etykietaAkcji(w)}</Button>
+      )}
+    </div>
+  );
+
+  const lista = (rows: WypalZFoto[]) => (
     <Card>
       <CardContent className="p-0">
         <Table>
@@ -169,20 +198,15 @@ export default function Wypaly() {
                 <TableCell className={w.termin && w.termin < DZIS && w.status !== "rozliczone" ? "font-medium text-red-700" : ""}>{formatTermin(w.termin)}</TableCell>
                 <TableCell><StatusBadge value={w.status} /></TableCell>
                 <TableCell className="text-right">{cenaWypalu(w).toFixed(2).replace(".", ",")} zł</TableCell>
-                <TableCell className="text-right">
-                  <div className="flex justify-end gap-1">
-                    {w.zgubiony && (
-                      <Button size="sm" variant="outline" onClick={() => znalezione(w)}><Check className="size-3.5" /> Znalezione</Button>
-                    )}
-                    {w.status !== "rozliczone" && (
-                      <Button size="sm" variant="ghost" onClick={() => dalej(w)}>{etykietaAkcji(w)}</Button>
-                    )}
-                  </div>
-                </TableCell>
+                <TableCell className="text-right">{akcje(w)}</TableCell>
               </TableRow>
             ))}
             {rows.length === 0 && (
-              <TableRow><TableCell colSpan={10} className="py-8 text-center text-muted-foreground">Brak wypałów</TableCell></TableRow>
+              <TableRow>
+                <TableCell colSpan={10}>
+                  <PustyStan ikona={Flame} tytul="Brak wypałów w tym widoku" opis="Zgłoszenia członków pojawią się tutaj automatycznie." />
+                </TableCell>
+              </TableRow>
             )}
           </TableBody>
         </Table>
@@ -190,9 +214,58 @@ export default function Wypaly() {
     </Card>
   );
 
-  if (loading) return <p className="text-muted-foreground">Ładowanie…</p>;
+  const kafelki = (rows: WypalZFoto[]) =>
+    rows.length === 0 ? (
+      <Card>
+        <CardContent>
+          <PustyStan ikona={Flame} tytul="Brak wypałów w tym widoku" opis="Zgłoszenia członków pojawią się tutaj automatycznie." />
+        </CardContent>
+      </Card>
+    ) : (
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {rows.map((w) => (
+          <Card key={w.id} className="overflow-hidden pt-0">
+            {w.prace?.foto_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={w.prace.foto_url} alt={w.prace?.tytul ?? "Zdjęcie pracy"} className="aspect-video w-full object-cover" />
+            ) : (
+              <div className="flex aspect-video w-full items-center justify-center bg-secondary">
+                <ImageOff className="size-6 text-muted-foreground" />
+              </div>
+            )}
+            <CardContent>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="truncate font-semibold">{w.prace?.tytul ?? "—"}</div>
+                  <div className="truncate text-sm text-muted-foreground">
+                    {w.profile?.imie ?? "—"}{w.odbiorca ? ` → ${w.odbiorca}` : ""}
+                  </div>
+                </div>
+                <StatusBadge value={w.status} />
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+                <span>{w.etap}. wypał</span>
+                {w.asap && <StatusBadge value="ASAP" />}
+                <span>· {w.kg} kg</span>
+                <span>· {cenaWypalu(w).toFixed(2).replace(".", ",")} zł</span>
+              </div>
+              {w.zgubiony && (
+                <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-red-700 dark:text-red-400">
+                  <Search className="size-3" /> nie może znaleźć
+                </span>
+              )}
+              <div className="mt-3">{akcje(w)}</div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    );
 
-  const przefiltruj = (rows: WypalZPraca[]) =>
+  const pokaz = widok === "kafelki" ? kafelki : lista;
+
+  if (loading) return <SkeletonTabeli wiersze={6} />;
+
+  const przefiltruj = (rows: WypalZFoto[]) =>
     rows
       .filter((w) => !odDaty || w.data >= odDaty)
       .filter((w) => !tylkoZgubione || w.zgubiony)
@@ -328,6 +401,10 @@ export default function Wypaly() {
         >
           <Search className="size-3.5" /> Zgubione ({zgubioneN})
         </Button>
+        <div className="ml-auto flex gap-1">
+          <Button size="icon" variant={widok === "lista" ? "secondary" : "ghost"} aria-label="Widok listy" onClick={() => zmienWidok("lista")}><List className="size-4" /></Button>
+          <Button size="icon" variant={widok === "kafelki" ? "secondary" : "ghost"} aria-label="Widok kafelków" onClick={() => zmienWidok("kafelki")}><LayoutGrid className="size-4" /></Button>
+        </div>
       </div>
       <Tabs defaultValue="aktywne">
         <TabsList className="mb-4">
@@ -336,10 +413,10 @@ export default function Wypaly() {
           <TabsTrigger value="wydanie">Do odbioru / wysyłki ({aktywne.filter((w) => w.status === "do odbioru" || w.status === "do wysyłki").length})</TabsTrigger>
           <TabsTrigger value="rozliczone">Rozliczone</TabsTrigger>
         </TabsList>
-        <TabsContent value="aktywne">{lista(przefiltruj(aktywne))}</TabsContent>
-        <TabsContent value="asap">{lista(przefiltruj(aktywne.filter((w) => w.asap)))}</TabsContent>
-        <TabsContent value="wydanie">{lista(przefiltruj(aktywne.filter((w) => w.status === "do odbioru" || w.status === "do wysyłki")))}</TabsContent>
-        <TabsContent value="rozliczone">{lista(przefiltruj(wypaly.filter((w) => w.status === "rozliczone")))}</TabsContent>
+        <TabsContent value="aktywne">{pokaz(przefiltruj(aktywne))}</TabsContent>
+        <TabsContent value="asap">{pokaz(przefiltruj(aktywne.filter((w) => w.asap)))}</TabsContent>
+        <TabsContent value="wydanie">{pokaz(przefiltruj(aktywne.filter((w) => w.status === "do odbioru" || w.status === "do wysyłki")))}</TabsContent>
+        <TabsContent value="rozliczone">{pokaz(przefiltruj(wypaly.filter((w) => w.status === "rozliczone")))}</TabsContent>
       </Tabs>
     </>
   );
