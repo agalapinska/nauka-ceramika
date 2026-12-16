@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogIn, UserPlus, MailCheck, ArrowLeft } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export default function Logowanie() {
   const router = useRouter();
@@ -21,6 +23,25 @@ export default function Logowanie() {
   const [info, setInfo] = useState("");
   const [wToku, setWToku] = useState(false);
   const [wyslano, setWyslano] = useState(false);
+  const [resetWyslany, setResetWyslany] = useState(false);
+  const [zgoda, setZgoda] = useState(false);
+
+  async function wyslijReset() {
+    setBlad("");
+    setInfo("");
+    if (!email.trim()) {
+      setBlad("Wpisz najpierw swój e-mail, a potem kliknij „Nie pamiętasz hasła?”.");
+      return;
+    }
+    setWToku(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
+    setWToku(false);
+    if (error) {
+      setBlad(error.message);
+      return;
+    }
+    setResetWyslany(true);
+  }
 
   useEffect(() => {
     if (!laduje && sesja && profil) {
@@ -44,6 +65,10 @@ export default function Logowanie() {
       setBlad("Podaj imię i nazwisko.");
       return;
     }
+    if (!zgoda) {
+      setBlad("Zaznacz zgodę na przetwarzanie danych — bez niej nie możemy założyć konta.");
+      return;
+    }
     if (haslo.length < 6) {
       setBlad("Hasło musi mieć co najmniej 6 znaków.");
       return;
@@ -62,6 +87,34 @@ export default function Logowanie() {
     if (!data.session) {
       setWyslano(true);
     }
+  }
+
+  if (resetWyslany) {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center px-4 py-12">
+        <div className="mb-8 text-center">
+          <div className="mx-auto mb-4 size-14 rounded-full bg-primary" />
+          <h1 className="text-3xl font-semibold tracking-tight">Panel Ceramika</h1>
+        </div>
+        <Card className="w-full max-w-md text-center">
+          <CardHeader>
+            <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
+              <MailCheck className="size-6" />
+            </div>
+            <CardTitle className="text-xl">Link do zmiany hasła wysłany</CardTitle>
+            <CardDescription>
+              Jeśli konto <span className="font-medium text-foreground">{email.trim()}</span> istnieje, za chwilę dostaniesz
+              maila. Kliknij link, a przeniesiemy Cię prosto do ustawienia nowego hasła.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button variant="outline" className="w-full" onClick={() => setResetWyslany(false)}>
+              <ArrowLeft className="size-4" /> Wróć do logowania
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
 
   if (wyslano) {
@@ -138,12 +191,26 @@ export default function Logowanie() {
             </div>
             {blad && <p className="text-sm font-medium text-red-700">{blad}</p>}
             {info && <p className="text-sm font-medium text-green-700">{info}</p>}
-            <TabsContent value="logowanie">
+            <TabsContent value="logowanie" className="space-y-3">
               <Button className="w-full" size="lg" onClick={zaloguj} disabled={wToku || !email || !haslo}>
                 {wToku ? "Logowanie…" : "Zaloguj się"}
               </Button>
+              <button
+                type="button"
+                onClick={wyslijReset}
+                className="w-full text-center text-sm text-muted-foreground underline-offset-4 hover:underline"
+              >
+                Nie pamiętasz hasła?
+              </button>
             </TabsContent>
-            <TabsContent value="rejestracja">
+            <TabsContent value="rejestracja" className="space-y-4">
+              <label className="flex items-start gap-2 text-sm text-muted-foreground">
+                <Checkbox checked={zgoda} onCheckedChange={(v) => setZgoda(!!v)} className="mt-0.5" />
+                <span>
+                  Zgadzam się na przetwarzanie moich danych (imię, e-mail, telefon) przez pracownię w celu prowadzenia
+                  konta — zgodnie z <Link href="/prywatnosc/" className="underline underline-offset-4">polityką prywatności</Link>.
+                </span>
+              </label>
               <Button className="w-full" size="lg" onClick={zarejestruj} disabled={wToku || !email || !haslo}>
                 {wToku ? "Tworzenie konta…" : "Utwórz konto"}
               </Button>

@@ -51,6 +51,7 @@ export default function Wypaly() {
   const [szkliwaCennik, setSzkliwaCennik] = useState<SzkliwoCennik[]>([]);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(pustyForm);
+  const [infoPowiadomienie, setInfoPowiadomienie] = useState("");
 
   async function wczytaj() {
     const [w, p, pr, c, sc] = await Promise.all([
@@ -78,8 +79,17 @@ export default function Wypaly() {
   async function dalej(w: WypalZPraca) {
     const nowy = nastepnyStatus(w);
     if (!nowy) return;
-    await supabase.from("wypaly").update({ status: nowy }).eq("id", w.id);
+    const { error } = await supabase.from("wypaly").update({ status: nowy }).eq("id", w.id);
     wczytaj();
+    if (!error && (nowy === "do odbioru" || nowy === "do wysyłki")) {
+      setInfoPowiadomienie("");
+      supabase.functions
+        .invoke("powiadom-odbior", { body: { wypal_id: w.id } })
+        .then(({ data }) => {
+          if (data?.wyslano) setInfoPowiadomienie(`Powiadomienie wysłane do ${data.do ?? w.profile?.imie ?? "członka"}.`);
+        })
+        .catch(() => {});
+    }
   }
 
   async function dodaj() {
@@ -272,6 +282,7 @@ export default function Wypaly() {
           </Dialog>
         }
       />
+      {infoPowiadomienie && <p className="mb-4 text-sm font-medium text-green-700">{infoPowiadomienie}</p>}
       <Tabs defaultValue="aktywne">
         <TabsList className="mb-4">
           <TabsTrigger value="aktywne">W toku ({aktywne.length})</TabsTrigger>

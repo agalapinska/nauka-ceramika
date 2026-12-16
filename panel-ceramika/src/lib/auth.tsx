@@ -23,6 +23,7 @@ const AuthCtx = createContext<Auth>({
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
   const [sesja, setSesja] = useState<Session | null>(null);
   const [profil, setProfil] = useState<Profil | null>(null);
   const [laduje, setLaduje] = useState(true);
@@ -46,9 +47,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setSesja(s);
       await wczytajProfil(s);
       setLaduje(false);
+      if (_e === "PASSWORD_RECOVERY") {
+        // Link "zapomniałam hasła" loguje sesją odzyskiwania — od razu do zmiany hasła.
+        router.replace("/konto/");
+      }
     });
     return () => sub.subscription.unsubscribe();
-  }, []);
+  }, [router]);
 
   return (
     <AuthCtx.Provider

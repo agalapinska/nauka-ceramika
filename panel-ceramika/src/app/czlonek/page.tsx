@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth";
+import { wgrajZdjecie } from "@/lib/storage";
 import { progresWypalu, rachunekZPrac, terminDomyslny } from "@/lib/rachunek";
 import type { Cennik, Oplata, Praca, SzkliwoCennik, Wypal } from "@/lib/types";
 
@@ -41,6 +42,21 @@ export default function MojePrace() {
   const [zglos, setZglos] = useState<{ praca: Praca; etap: 1 | 2 } | null>(null);
   const [f1, setF1] = useState({ foto: false, kg: "", cienka: false, asap: false, tylko1: false });
   const [f2, setF2] = useState({ foto: false, kg: "", asap: false, szkliwa: [] as string[], wlasne: false, dostawa: "odbiór" as "odbiór" | "wysyłka", odbiorca: "" });
+  const [foto, setFoto] = useState({ url: "", wgrywa: false, blad: "" });
+
+  async function wybierzFoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file || !profil) return;
+    setFoto({ url: "", wgrywa: true, blad: "" });
+    try {
+      const url = await wgrajZdjecie(file, profil.id);
+      setFoto({ url, wgrywa: false, blad: "" });
+      if (zglos?.etap === 1) setF1((f) => ({ ...f, foto: true }));
+      else setF2((f) => ({ ...f, foto: true }));
+    } catch (err) {
+      setFoto({ url: "", wgrywa: false, blad: err instanceof Error ? err.message : String(err) });
+    }
+  }
 
   const wczytaj = useCallback(async () => {
     if (!profil) return;
@@ -126,6 +142,7 @@ export default function MojePrace() {
     const w1 = wypaly.find((w) => w.praca_id === praca.id && w.etap === 1);
     setF1({ foto: false, kg: "", cienka: false, asap: false, tylko1: false });
     setF2({ foto: false, kg: w1 ? String(w1.kg) : "", asap: false, szkliwa: [], wlasne: false, dostawa: "odbiór", odbiorca: "" });
+    setFoto({ url: "", wgrywa: false, blad: "" });
     setZglos({ praca, etap });
   }
 
@@ -167,7 +184,11 @@ export default function MojePrace() {
     }
     await supabase
       .from("prace")
-      .update({ status: zglos.etap === 1 ? "1 wypał in progress" : "2 wypał in progress", zadania: [] })
+      .update({
+        status: zglos.etap === 1 ? "1 wypał in progress" : "2 wypał in progress",
+        zadania: [],
+        ...(foto.url ? { foto_url: foto.url } : {}),
+      })
       .eq("id", zglos.praca.id);
     setZapis(false);
     setZglos(null);
@@ -253,7 +274,11 @@ export default function MojePrace() {
           const naPolce = prog && prog.naPolce > 0 ? prog.naPolce : 0;
           return (
             <Card key={p.id} className="flex flex-col pt-0">
-              <div className="flex aspect-[4/3] items-center justify-center bg-secondary text-secondary-foreground"><Camera className="size-8 opacity-60" /></div>
+              {p.foto_url ? (
+                <img src={p.foto_url} alt={p.tytul} className="aspect-[4/3] w-full object-cover" />
+              ) : (
+                <div className="flex aspect-[4/3] items-center justify-center bg-secondary text-secondary-foreground"><Camera className="size-8 opacity-60" /></div>
+              )}
               <CardHeader>
                 <div className="flex items-center justify-between gap-2"><CardTitle className="text-base">{p.tytul}</CardTitle><StatusBadge value={p.status} /></div>
                 <CardDescription>{p.wlasna_glina ? "własna glina" : `${p.glina_kg} kg gliny`} · od {fmt(p.utworzono)}</CardDescription>
@@ -296,7 +321,13 @@ export default function MojePrace() {
             <>
               <DialogHeader><DialogTitle>Gotowa do 1. wypału! Gratulacje</DialogTitle><DialogDescription>{zglos.praca.tytul}. Waga na wadze to podstawa ceny: {cennik.biskwit_kg} zł/kg biskwitu.</DialogDescription></DialogHeader>
               <div className="grid gap-3">
-                <label className="flex items-center gap-2 text-sm"><Checkbox checked={f1.foto} onCheckedChange={(v) => setF1({ ...f1, foto: !!v })} /> <Scale className="size-4 text-muted-foreground" /> Zdjęcie pracy na wadze wgrane</label>
+                <div className="grid gap-2">
+                  <Label htmlFor="foto1" className="flex items-center gap-2"><Scale className="size-4 text-muted-foreground" /> Zdjęcie pracy na wadze</Label>
+                  <Input id="foto1" type="file" accept="image/*" capture="environment" disabled={foto.wgrywa} onChange={wybierzFoto} />
+                  {foto.wgrywa && <p className="text-xs text-muted-foreground">Wgrywanie…</p>}
+                  {foto.blad && <p className="text-xs font-medium text-red-700">{foto.blad}</p>}
+                  {foto.url && <img src={foto.url} alt="Zdjęcie pracy na wadze" className="h-20 w-20 rounded object-cover" />}
+                </div>
                 <div className="grid gap-2"><Label htmlFor="kg1">Waga (kg)</Label><Input id="kg1" type="number" step="0.05" placeholder="np. 0.55" value={f1.kg} onChange={(e) => setF1({ ...f1, kg: e.target.value })} /></div>
                 <label className="flex items-center gap-2 text-sm"><Checkbox checked={f1.cienka} onCheckedChange={(v) => setF1({ ...f1, cienka: !!v })} /> Praca cienka lub do 7 cm</label>
                 <label className="flex items-center gap-2 text-sm"><Checkbox checked={f1.asap} onCheckedChange={(v) => setF1({ ...f1, asap: !!v })} /> ASAP (+{cennik.asap_procent}%, gotowe w 5 dni zamiast 14)</label>
@@ -310,7 +341,13 @@ export default function MojePrace() {
             <>
               <DialogHeader><DialogTitle>Gotowa do 2. wypału! Gratulacje</DialogTitle><DialogDescription>{zglos.praca.tytul}. {cennik.szkliwny_kg} zł/kg biskwitu plus szkliwa pracowni. Bez wpisania szkliw nie da się wstawić do pieca.</DialogDescription></DialogHeader>
               <div className="grid gap-3">
-                <label className="flex items-center gap-2 text-sm"><Checkbox checked={f2.foto} onCheckedChange={(v) => setF2({ ...f2, foto: !!v })} /> <Scale className="size-4 text-muted-foreground" /> Zdjęcie biskwitu na wadze wgrane</label>
+                <div className="grid gap-2">
+                  <Label htmlFor="foto2" className="flex items-center gap-2"><Scale className="size-4 text-muted-foreground" /> Zdjęcie biskwitu na wadze</Label>
+                  <Input id="foto2" type="file" accept="image/*" capture="environment" disabled={foto.wgrywa} onChange={wybierzFoto} />
+                  {foto.wgrywa && <p className="text-xs text-muted-foreground">Wgrywanie…</p>}
+                  {foto.blad && <p className="text-xs font-medium text-red-700">{foto.blad}</p>}
+                  {foto.url && <img src={foto.url} alt="Zdjęcie biskwitu na wadze" className="h-20 w-20 rounded object-cover" />}
+                </div>
                 <div className="grid gap-2"><Label htmlFor="kg2">Waga biskwitu (kg)</Label><Input id="kg2" type="number" step="0.05" value={f2.kg} onChange={(e) => setF2({ ...f2, kg: e.target.value })} /></div>
                 <div className="grid gap-2">
                   <Label>Użyte szkliwa pracowni</Label>

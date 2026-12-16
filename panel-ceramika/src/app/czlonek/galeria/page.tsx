@@ -13,6 +13,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth";
+import { wgrajZdjecie } from "@/lib/storage";
 import type { PracaGalerii, Reakcja } from "@/lib/types";
 
 type Wpis = PracaGalerii & { profile: { imie: string } | null };
@@ -35,6 +36,19 @@ export default function Galeria() {
 
   const [openNowa, setOpenNowa] = useState(false);
   const [nowa, setNowa] = useState({ tytul: "", kolor: KOLORY[0], naSprzedaz: false, cena: "80" });
+  const [foto, setFoto] = useState({ url: "", wgrywa: false, blad: "" });
+
+  async function wybierzFoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file || !profil) return;
+    setFoto({ url: "", wgrywa: true, blad: "" });
+    try {
+      const url = await wgrajZdjecie(file, profil.id);
+      setFoto({ url, wgrywa: false, blad: "" });
+    } catch (err) {
+      setFoto({ url: "", wgrywa: false, blad: err instanceof Error ? err.message : String(err) });
+    }
+  }
   const [komentarzeDla, setKomentarzeDla] = useState<Wpis | null>(null);
   const [nowyKomentarz, setNowyKomentarz] = useState("");
 
@@ -94,6 +108,7 @@ export default function Galeria() {
       autor_id: profil.id,
       tytul: nowa.tytul.trim(),
       kolor: nowa.kolor,
+      foto_url: foto.url || null,
       na_sprzedaz: nowa.naSprzedaz,
       cena: nowa.naSprzedaz ? Number(nowa.cena) || 0 : 0,
     });
@@ -103,6 +118,7 @@ export default function Galeria() {
     }
     setOpenNowa(false);
     setNowa({ tytul: "", kolor: KOLORY[0], naSprzedaz: false, cena: "80" });
+    setFoto({ url: "", wgrywa: false, blad: "" });
     await wczytaj();
   }
 
@@ -120,7 +136,11 @@ export default function Galeria() {
         const kom = komentarze(g);
         return (
           <Card key={g.id} className="overflow-hidden pt-0">
-            <div className="aspect-square" style={{ background: `radial-gradient(circle at 35% 30%, white 0%, transparent 45%), ${g.kolor}` }} />
+            {g.foto_url ? (
+              <img src={g.foto_url} alt={g.tytul} className="aspect-square w-full object-cover" />
+            ) : (
+              <div className="aspect-square" style={{ background: `radial-gradient(circle at 35% 30%, white 0%, transparent 45%), ${g.kolor}` }} />
+            )}
             <CardContent>
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -155,7 +175,7 @@ export default function Galeria() {
         title="Galeria i outlet"
         description="Prace członków pracowni. Odwdzięcz się — kup czyjś kubek."
         action={
-          <Dialog open={openNowa} onOpenChange={setOpenNowa}>
+          <Dialog open={openNowa} onOpenChange={(v) => { setOpenNowa(v); if (!v) setFoto({ url: "", wgrywa: false, blad: "" }); }}>
             <DialogTrigger render={<Button />}><Upload className="size-4" /> Opublikuj pracę</DialogTrigger>
             <DialogContent>
               <DialogHeader>
@@ -165,7 +185,14 @@ export default function Galeria() {
               <div className="grid gap-4">
                 <div className="grid gap-2"><Label htmlFor="gt">Tytuł</Label><Input id="gt" value={nowa.tytul} onChange={(e) => setNowa({ ...nowa, tytul: e.target.value })} placeholder="np. Kubek z uchem-listkiem" /></div>
                 <div className="grid gap-2">
-                  <Label>Kolor kafelka (zanim wgrasz zdjęcie)</Label>
+                  <Label htmlFor="gf">Zdjęcie pracy (opcjonalnie)</Label>
+                  <Input id="gf" type="file" accept="image/*" capture="environment" disabled={foto.wgrywa} onChange={wybierzFoto} />
+                  {foto.wgrywa && <p className="text-xs text-muted-foreground">Wgrywanie…</p>}
+                  {foto.blad && <p className="text-xs font-medium text-red-700">{foto.blad}</p>}
+                  {foto.url && <img src={foto.url} alt="Podgląd zdjęcia" className="h-20 w-20 rounded object-cover" />}
+                </div>
+                <div className="grid gap-2">
+                  <Label>Kolor kafelka (gdy bez zdjęcia)</Label>
                   <div className="flex gap-2">
                     {KOLORY.map((k) => (
                       <button key={k} type="button" aria-label={`Kolor ${k}`} className={`size-9 rounded-full border-2 ${nowa.kolor === k ? "border-foreground" : "border-transparent"}`} style={{ background: k }} onClick={() => setNowa({ ...nowa, kolor: k })} />
