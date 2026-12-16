@@ -223,3 +223,17 @@ export type Wiadomosc = {
   przeczytane: boolean;
   created_at: string;
 };
+
+/** Wpis dziennika zmian (tabela `historia`, zapisywana triggerem w bazie — tylko do odczytu). */
+export type WpisHistorii = {
+  id: number;
+  tabela: string;
+  rekord_id: string;
+  akcja: "dodano" | "zmieniono" | "usunieto";
+  /** Przy "zmieniono": { kolumna: [stara wartość, nowa wartość] } */
+  zmiany: Record<string, [unknown, unknown]> | null;
+  migawka: Record<string, unknown> | null;
+  kto: string | null;
+  kto_imie: string | null;
+  kiedy: string;
+};

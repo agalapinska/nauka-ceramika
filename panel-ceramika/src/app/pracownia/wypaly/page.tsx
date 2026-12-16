@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Plus, Truck, Search, X, Check, Flame, List, LayoutGrid, ImageOff } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
 import { StatusBadge } from "@/components/status-badge";
+import { HistoriaWypalu } from "@/components/historia-wypalu";
 import { SkeletonTabeli } from "@/components/wczytywanie";
 import { PustyStan } from "@/components/pusty-stan";
 import { Card, CardContent } from "@/components/ui/card";
@@ -146,6 +147,7 @@ export default function Wypaly() {
   /** Wspólne przyciski akcji wypału (lista i kafelki). */
   const akcje = (w: WypalZFoto) => (
     <div className="flex justify-end gap-1">
+      <HistoriaWypalu wypalId={w.id} />
       {w.zgubiony && (
         <Button size="sm" variant="outline" onClick={() => znalezione(w)}><Check className="size-3.5" /> Znalezione</Button>
       )}
