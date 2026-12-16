@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, ClipboardCheck, CalendarClock, Plus, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
+import { maUprawnienie, useAuth } from "@/lib/auth";
 import { StatusBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +26,8 @@ const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString("pl-PL", {
 const pustaPozycja = { nazwa: "", typ: "proszkowe", jednostka: "g", stan: "0", srednia: "0" };
 
 export default function Magazyn() {
+  const { profil } = useAuth();
+  const moze = maUprawnienie(profil, "magazyn");
   const [loading, setLoading] = useState(true);
   const [magazyn, setMagazyn] = useState<PozycjaMagazynu[]>([]);
   const [przeglady, setPrzeglady] = useState<Przeglad[]>([]);
@@ -183,7 +186,7 @@ export default function Magazyn() {
       <PageHeader
         title="Magazyn szkliw i glin"
         description="Szkliwa kupne (fluidowe w ml, proszkowe w g) i gliny w kg. Średnie zużycie liczone z przeglądów co 2 tygodnie."
-        action={<div className="flex gap-2">{dialogDodania}{dialogPrzegladu}</div>}
+        action={moze ? <div className="flex gap-2">{dialogDodania}{dialogPrzegladu}</div> : <span className="text-xs text-muted-foreground">Podgląd — edycję włącza właściciel w zakładce Zespół</span>}
       />
 
       {czasNaPrzeglad ? (

@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
-import type { Profil, Rola } from "@/lib/types";
+import type { Profil, Rola, Uprawnienie } from "@/lib/types";
 
 type Auth = {
   sesja: Session | null;
@@ -79,6 +79,19 @@ export function useAuth() {
   return useContext(AuthCtx);
 }
 
+/** Panel pracowni (`rola="wlasciciel"`) wpuszcza właściciela i pracownika. */
+function pasujeRola(rolaProfilu: Rola, wymagana: Rola) {
+  if (wymagana === "wlasciciel") return rolaProfilu === "wlasciciel" || rolaProfilu === "pracownik";
+  return rolaProfilu === wymagana;
+}
+
+/** Czy zalogowana osoba może zmieniać dany obszar (właściciel: wszystko). */
+export function maUprawnienie(profil: Profil | null, klucz: Uprawnienie): boolean {
+  if (!profil) return false;
+  if (profil.rola === "wlasciciel") return true;
+  return profil.rola === "pracownik" && !!profil.uprawnienia?.[klucz];
+}
+
 /** Pilnuje dostępu do sekcji: przekierowuje na /logowanie, a przy złej roli — na właściwy panel. */
 export function Chronione({ rola, children }: { rola?: Rola; children: React.ReactNode }) {
   const { sesja, profil, laduje } = useAuth();
@@ -90,12 +103,12 @@ export function Chronione({ rola, children }: { rola?: Rola; children: React.Rea
       router.replace("/logowanie/");
       return;
     }
-    if (rola && profil && profil.rola !== rola) {
-      router.replace(profil.rola === "wlasciciel" ? "/pracownia/" : "/czlonek/");
+    if (rola && profil && !pasujeRola(profil.rola, rola)) {
+      router.replace(profil.rola === "czlonek" ? "/czlonek/" : "/pracownia/");
     }
   }, [laduje, sesja, profil, rola, router]);
 
-  if (laduje || !sesja || !profil || (rola && profil.rola !== rola)) {
+  if (laduje || !sesja || !profil || (rola && !pasujeRola(profil.rola, rola))) {
     return (
       <div className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">
         Ładowanie…

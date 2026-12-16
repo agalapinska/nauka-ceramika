@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Plus, Pencil, Trash2, ChevronDown, ChevronUp, UserPlus } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
+import { maUprawnienie, useAuth } from "@/lib/auth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,6 +26,8 @@ const pustyForm = { tytul: "", data: "", data_opis: "", miejsca: "8", cena: "160
 const pustyZapis = { czlonekId: "", imie: "", email: "" };
 
 export default function WarsztatyPracowni() {
+  const { profil } = useAuth();
+  const moze = maUprawnienie(profil, "warsztaty");
   const [loading, setLoading] = useState(true);
   const [warsztaty, setWarsztaty] = useState<Warsztat[]>([]);
   const [zapisy, setZapisy] = useState<ZapisWarsztat[]>([]);
@@ -105,7 +108,7 @@ export default function WarsztatyPracowni() {
       <PageHeader
         title="Warsztaty"
         description="Oferta warsztatów, terminy, miejsca i lista zapisanych z opłatami i obecnością."
-        action={<Button onClick={otworzNowy}><Plus className="size-4" /> Nowy warsztat</Button>}
+        action={moze ? <Button onClick={otworzNowy}><Plus className="size-4" /> Nowy warsztat</Button> : <span className="text-xs text-muted-foreground">Podgląd — edycję włącza właściciel w zakładce Zespół</span>}
       />
 
       <Dialog open={open} onOpenChange={setOpen}>

@@ -32,7 +32,7 @@ function KontoWidok() {
     }
   }, [profil]);
 
-  const panel = profil?.rola === "wlasciciel" ? "/pracownia/" : "/czlonek/";
+  const panel = profil?.rola === "czlonek" ? "/czlonek/" : "/pracownia/";
 
   async function zapiszDane() {
     if (!profil) return;

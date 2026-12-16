@@ -30,7 +30,7 @@ export default function Home() {
 
   useEffect(() => {
     if (!laduje && sesja && profil) {
-      router.replace(profil.rola === "wlasciciel" ? "/pracownia/" : "/czlonek/");
+      router.replace(profil.rola === "czlonek" ? "/czlonek/" : "/pracownia/");
     }
   }, [laduje, sesja, profil, router]);
 

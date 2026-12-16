@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Truck } from "lucide-react";
+import { Plus, Truck, Search, X, Check } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
 import { StatusBadge } from "@/components/status-badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -45,6 +45,9 @@ const pustyForm = { czlonekId: "", pracaId: "", etap: "1", kg: "0.5", asap: fals
 export default function Wypaly() {
   const [loading, setLoading] = useState(true);
   const [wypaly, setWypaly] = useState<WypalZPraca[]>([]);
+  const [sortKier, setSortKier] = useState<"najnowsze" | "najstarsze">("najnowsze");
+  const [odDaty, setOdDaty] = useState("");
+  const [tylkoZgubione, setTylkoZgubione] = useState(false);
   const [czlonkowie, setCzlonkowie] = useState<Profil[]>([]);
   const [prace, setPrace] = useState<Praca[]>([]);
   const [cennik, setCennik] = useState<Cennik | null>(null);
@@ -90,6 +93,11 @@ export default function Wypaly() {
         })
         .catch(() => {});
     }
+  }
+
+  async function znalezione(w: WypalZPraca) {
+    await supabase.from("wypaly").update({ zgubiony: false }).eq("id", w.id);
+    wczytaj();
   }
 
   async function dodaj() {
@@ -149,6 +157,11 @@ export default function Wypaly() {
                     {w.prace?.tytul ?? "—"}
                     {w.dostawa === "wysyłka" && <Truck className="size-3.5 text-muted-foreground" aria-label="wysyłka" />}
                   </div>
+                  {w.zgubiony && (
+                    <span className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-red-700">
+                      <Search className="size-3" /> nie może znaleźć
+                    </span>
+                  )}
                 </TableCell>
                 <TableCell className="hidden text-muted-foreground lg:table-cell">{w.wlasne_szkliwa ? "własne" : (w.szkliwa ?? []).join(", ") || "—"}</TableCell>
                 <TableCell>{w.etap}. {w.asap && <StatusBadge value="ASAP" />}</TableCell>
@@ -157,9 +170,14 @@ export default function Wypaly() {
                 <TableCell><StatusBadge value={w.status} /></TableCell>
                 <TableCell className="text-right">{cenaWypalu(w).toFixed(2).replace(".", ",")} zł</TableCell>
                 <TableCell className="text-right">
-                  {w.status !== "rozliczone" && (
-                    <Button size="sm" variant="ghost" onClick={() => dalej(w)}>{etykietaAkcji(w)}</Button>
-                  )}
+                  <div className="flex justify-end gap-1">
+                    {w.zgubiony && (
+                      <Button size="sm" variant="outline" onClick={() => znalezione(w)}><Check className="size-3.5" /> Znalezione</Button>
+                    )}
+                    {w.status !== "rozliczone" && (
+                      <Button size="sm" variant="ghost" onClick={() => dalej(w)}>{etykietaAkcji(w)}</Button>
+                    )}
+                  </div>
                 </TableCell>
               </TableRow>
             ))}
@@ -174,7 +192,14 @@ export default function Wypaly() {
 
   if (loading) return <p className="text-muted-foreground">Ładowanie…</p>;
 
+  const przefiltruj = (rows: WypalZPraca[]) =>
+    rows
+      .filter((w) => !odDaty || w.data >= odDaty)
+      .filter((w) => !tylkoZgubione || w.zgubiony)
+      .sort((a, b) => (sortKier === "najnowsze" ? b.data.localeCompare(a.data) || b.id - a.id : a.data.localeCompare(b.data) || a.id - b.id));
+
   const aktywne = wypaly.filter((w) => w.status !== "rozliczone");
+  const zgubioneN = wypaly.filter((w) => w.zgubiony).length;
 
   return (
     <>
@@ -283,6 +308,27 @@ export default function Wypaly() {
         }
       />
       {infoPowiadomienie && <p className="mb-4 text-sm font-medium text-green-700">{infoPowiadomienie}</p>}
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <Select value={sortKier} onValueChange={(v) => setSortKier((v as "najnowsze" | "najstarsze") ?? "najnowsze")}>
+          <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="najnowsze">Najpierw najnowsze</SelectItem>
+            <SelectItem value="najstarsze">Najpierw najstarsze</SelectItem>
+          </SelectContent>
+        </Select>
+        <Label htmlFor="od-daty" className="ml-1 text-sm text-muted-foreground">Oddane od:</Label>
+        <Input id="od-daty" type="date" className="w-40" value={odDaty} onChange={(e) => setOdDaty(e.target.value)} />
+        {odDaty && (
+          <Button size="sm" variant="ghost" aria-label="Wyczyść datę" onClick={() => setOdDaty("")}><X className="size-4" /></Button>
+        )}
+        <Button
+          size="sm"
+          variant={tylkoZgubione ? "default" : "outline"}
+          onClick={() => setTylkoZgubione((v) => !v)}
+        >
+          <Search className="size-3.5" /> Zgubione ({zgubioneN})
+        </Button>
+      </div>
       <Tabs defaultValue="aktywne">
         <TabsList className="mb-4">
           <TabsTrigger value="aktywne">W toku ({aktywne.length})</TabsTrigger>
@@ -290,10 +336,10 @@ export default function Wypaly() {
           <TabsTrigger value="wydanie">Do odbioru / wysyłki ({aktywne.filter((w) => w.status === "do odbioru" || w.status === "do wysyłki").length})</TabsTrigger>
           <TabsTrigger value="rozliczone">Rozliczone</TabsTrigger>
         </TabsList>
-        <TabsContent value="aktywne">{lista(aktywne)}</TabsContent>
-        <TabsContent value="asap">{lista(aktywne.filter((w) => w.asap))}</TabsContent>
-        <TabsContent value="wydanie">{lista(aktywne.filter((w) => w.status === "do odbioru" || w.status === "do wysyłki"))}</TabsContent>
-        <TabsContent value="rozliczone">{lista(wypaly.filter((w) => w.status === "rozliczone"))}</TabsContent>
+        <TabsContent value="aktywne">{lista(przefiltruj(aktywne))}</TabsContent>
+        <TabsContent value="asap">{lista(przefiltruj(aktywne.filter((w) => w.asap)))}</TabsContent>
+        <TabsContent value="wydanie">{lista(przefiltruj(aktywne.filter((w) => w.status === "do odbioru" || w.status === "do wysyłki")))}</TabsContent>
+        <TabsContent value="rozliczone">{lista(przefiltruj(wypaly.filter((w) => w.status === "rozliczone")))}</TabsContent>
       </Tabs>
     </>
   );

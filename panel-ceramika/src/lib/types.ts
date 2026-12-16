@@ -1,17 +1,30 @@
 /** Typy wierszy bazy — odpowiadają tabelom w Supabase. */
 
-export type Rola = "wlasciciel" | "czlonek";
+export type Rola = "wlasciciel" | "pracownik" | "czlonek";
+
+/** Klucze uprawnień pracownika (nadaje właściciel w zakładce Zespół). */
+export type Uprawnienie = "raporty" | "cennik" | "warsztaty" | "tresci" | "magazyn";
+
+export const UPRAWNIENIA: { klucz: Uprawnienie; label: string; opis: string }[] = [
+  { klucz: "raporty", label: "Raporty i rozliczenia", opis: "Raport miesiąca, kartoteki opłat, oznaczanie wpłat" },
+  { klucz: "cennik", label: "Cennik", opis: "Zmiana stawek i cen szkliw" },
+  { klucz: "warsztaty", label: "Warsztaty", opis: "Dodawanie i edycja terminów warsztatów" },
+  { klucz: "tresci", label: "Treści i kursy", opis: "Edycja wiki, instrukcji, FAQ i kursów" },
+  { klucz: "magazyn", label: "Magazyn", opis: "Edycja stanów i przeglądy magazynu" },
+];
 
 export type Pracownia = {
   id: string;
   nazwa: string;
   kod_zaproszenia: string;
+  kod_pracownika: string;
   created_at: string;
 };
 
 export type Profil = {
   id: string;
   pracownia_id: string | null;
+  uprawnienia: Partial<Record<Uprawnienie, boolean>>;
   imie: string;
   email: string;
   rola: Rola;
@@ -99,6 +112,7 @@ export type Wypal = {
   dostawa: "odbiór" | "wysyłka";
   odbiorca: string;
   zuzycie_szkliwa: number | null;
+  zgubiony: boolean;
 };
 
 /** Wypał z dołączonymi danymi pracy i członka (select z joinami). */

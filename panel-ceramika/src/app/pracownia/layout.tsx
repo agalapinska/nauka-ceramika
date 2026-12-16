@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutDashboard, Flame, ClipboardList, Users, Package, Palette, BookOpen, BadgeDollarSign, CalendarDays, Upload } from "lucide-react";
+import { LayoutDashboard, Flame, ClipboardList, Users, Users2, Package, Palette, BookOpen, BadgeDollarSign, CalendarDays, Upload } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { Chronione, useAuth } from "@/lib/auth";
 
@@ -13,12 +13,17 @@ const nav = [
   { href: "/pracownia/magazyn", label: "Magazyn", icon: Package },
   { href: "/pracownia/szkliwa", label: "Biblioteka szkliw", icon: Palette },
   { href: "/pracownia/tresci", label: "Treści pracowni", icon: BookOpen },
+  { href: "/pracownia/zespol", label: "Zespół", icon: Users2, tylkoWlasciciel: true },
   { href: "/pracownia/cennik", label: "Cennik", icon: BadgeDollarSign },
-  { href: "/pracownia/import", label: "Import danych", icon: Upload },
+  { href: "/pracownia/import", label: "Import danych", icon: Upload, tylkoWlasciciel: true },
 ];
 
 function Shell({ children }: { children: React.ReactNode }) {
   const { profil } = useAuth();
+  const wlasciciel = profil?.rola === "wlasciciel";
+  const widoczneNav = nav
+    .filter((n) => wlasciciel || !n.tylkoWlasciciel)
+    .map(({ href, label, icon }) => ({ href, label, icon }));
   const imie = profil?.imie || "Pracownia";
   const inicjaly = imie
     .split(" ")
@@ -27,7 +32,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     .slice(0, 2)
     .toUpperCase();
   return (
-    <AppShell nav={nav} rola="Pracownia" uzytkownik={{ imie, inicjaly, opis: "Właściciel" }}>
+    <AppShell nav={widoczneNav} rola="Pracownia" uzytkownik={{ imie, inicjaly, opis: wlasciciel ? "Właściciel" : "Pracownik" }}>
       {children}
     </AppShell>
   );

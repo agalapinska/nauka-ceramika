@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Plus, Camera, Bell, Flame, Scale, Receipt, Trash2 } from "lucide-react";
+import { Plus, Camera, Bell, Flame, Scale, Receipt, Trash2, Search } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
 import { StatusBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,6 +30,7 @@ export default function MojePrace() {
   const { profil } = useAuth();
   const [prace, setPrace] = useState<Praca[]>([]);
   const [wypaly, setWypaly] = useState<Wypal[]>([]);
+  const [zgloszonaZguba, setZgloszonaZguba] = useState<number | null>(null);
   const [cennik, setCennik] = useState<Cennik | null>(null);
   const [szkliwa, setSzkliwa] = useState<SzkliwoCennik[]>([]);
   const [oplacone, setOplacone] = useState<Set<string>>(new Set());
@@ -195,6 +196,17 @@ export default function MojePrace() {
     await wczytaj();
   }
 
+  async function zglosZgubienie(w: Wypal, p: Praca) {
+    setBlad("");
+    const { error } = await supabase.rpc("zglos_zgubienie", { wypal: w.id });
+    if (error) {
+      setBlad(`Nie udało się zgłosić: ${error.message}`);
+      return;
+    }
+    setZgloszonaZguba(p.id);
+    await wczytaj();
+  }
+
   async function odbierz(p: Praca) {
     const w = ostatniWypal(p);
     const nowy = p.status === "1 wypał in progress" ? (w?.tylko1 ? "gotowe" : "biskwit odebrany") : "gotowe";
@@ -309,6 +321,18 @@ export default function MojePrace() {
                   {p.status === "gotowe" && <Button size="sm" variant="outline" className="flex-1" render={<Link href="/czlonek/galeria" />} nativeButton={false}>Podziel się w Inspiracjach</Button>}
                   {p.status === "przed 1 wypałem" && <Button size="sm" variant="ghost" aria-label="Usuń pracę" onClick={() => usunPrace(p)}><Trash2 className="size-4" /></Button>}
                 </div>
+                {wTrakcie && w?.status === "do odbioru" && (
+                  w.zgubiony ? (
+                    <p className="flex items-center gap-1 text-xs text-muted-foreground"><Search className="size-3" /> zgłoszone — pracownia szuka</p>
+                  ) : (
+                    <button className="self-start text-xs text-muted-foreground underline-offset-2 hover:underline" onClick={() => zglosZgubienie(w, p)}>
+                      Nie mogę znaleźć pracy na półce
+                    </button>
+                  )
+                )}
+                {zgloszonaZguba === p.id && (
+                  <p className="text-xs font-medium text-green-700">Daliśmy znać pracowni — poszukają i odezwą się.</p>
+                )}
               </CardContent>
             </Card>
           );

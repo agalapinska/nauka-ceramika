@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
+import { maUprawnienie, useAuth } from "@/lib/auth";
 import { StatusBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,8 @@ import type { Cennik as CennikRow, SzkliwoCennik } from "@/lib/types";
 const pusteSzkliwo = { nazwa: "", typ: "fluidowe", porcja: "100", jednostka: "ml", cena: "8" };
 
 export default function Cennik() {
+  const { profil } = useAuth();
+  const moze = maUprawnienie(profil, "cennik");
   const [loading, setLoading] = useState(true);
   const [c, setC] = useState<CennikRow | null>(null);
   const [szkliwa, setSzkliwa] = useState<SzkliwoCennik[]>([]);
@@ -87,7 +90,7 @@ export default function Cennik() {
       <PageHeader
         title="Cennik"
         description="Stawki za kilogram, które widzą członkowie przy zgłaszaniu prac. Zmiana działa od następnego zgłoszenia."
-        action={<Button onClick={zapisz} disabled={zapisano}>{zapisano ? "Zapisano" : "Zapisz cennik"}</Button>}
+        action={moze ? <Button onClick={zapisz} disabled={zapisano}>{zapisano ? "Zapisano" : "Zapisz cennik"}</Button> : <span className="text-xs text-muted-foreground">Podgląd — edycję włącza właściciel w zakładce Zespół</span>}
       />
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">

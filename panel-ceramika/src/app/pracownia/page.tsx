@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { supabase } from "@/lib/supabase";
+import { maUprawnienie, useAuth } from "@/lib/auth";
 import { rachunekZPrac, type PozycjaRachunku } from "@/lib/rachunek";
 import type { Cennik, Oplata, PozycjaMagazynu, Praca, Profil, Przypomnienie, Pytanie, SzkliwoCennik, Warsztat, Wypal, WypalZPraca, ZapisWarsztat } from "@/lib/types";
 
@@ -22,6 +23,8 @@ function fmtData(d: string | null) {
 }
 
 export default function Pulpit() {
+  const { profil } = useAuth();
+  const widziRaporty = maUprawnienie(profil, "raporty");
   const [loading, setLoading] = useState(true);
   const [wypaly, setWypaly] = useState<WypalZPraca[]>([]);
   const [czlonkowie, setCzlonkowie] = useState<Profil[]>([]);
@@ -127,7 +130,9 @@ export default function Pulpit() {
 
   const kpi = [
     { label: "Wypały w toku", value: aktywne.length, hint: `${doOdbioru} do odbioru`, icon: Flame },
-    { label: "Do zapłaty (członkowie)", value: `${nieoplacone.toFixed(2).replace(".", ",")} zł`, hint: "nieopłacone pozycje rachunków", icon: TrendingUp },
+    ...(widziRaporty
+      ? [{ label: "Do zapłaty (członkowie)", value: `${nieoplacone.toFixed(2).replace(".", ",")} zł`, hint: "nieopłacone pozycje rachunków", icon: TrendingUp }]
+      : []),
     { label: "Członkowie", value: czlonkowie.length, hint: "konta w panelu", icon: Users },
     { label: "Zapisy na warsztaty", value: zapisyNadchodzace, hint: `${nadchodzace.length} nadchodzących terminów`, icon: CalendarDays },
     { label: "Ostrzeżenia magazynowe", value: ostrzezenia.length, hint: ostrzezenia.map((o) => o.nazwa).join(", ") || "wszystko OK", icon: AlertTriangle },
@@ -249,6 +254,7 @@ export default function Pulpit() {
           </CardContent>
         </Card>
 
+        {widziRaporty && (
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
@@ -269,6 +275,7 @@ export default function Pulpit() {
             <p className="text-xs text-muted-foreground">{pozycjeMiesiaca.length} pozycji w miesiącu {miesiac}. Pełna kartoteka per członek w zakładce Abonenci.</p>
           </CardContent>
         </Card>
+        )}
       </div>
     </>
   );

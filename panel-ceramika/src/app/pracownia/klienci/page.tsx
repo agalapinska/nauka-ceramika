@@ -14,6 +14,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/lib/supabase";
+import { maUprawnienie, useAuth } from "@/lib/auth";
 import { rachunekZPrac, type PozycjaRachunku } from "@/lib/rachunek";
 import type { Cennik, Kontakt, Oplata, Praca, Pracownia, Profil, SzkliwoCennik, Wypal } from "@/lib/types";
 
@@ -66,6 +67,8 @@ const pustyKontakt = { imie: "", email: "", telefon: "", link: "", komentarz: ""
 const pustaEdycja = { abonament: "", waznosc: "", saldo: "0" };
 
 export default function Klienci() {
+  const { profil } = useAuth();
+  const widziRozliczenia = maUprawnienie(profil, "raporty");
   const [loading, setLoading] = useState(true);
   const [czlonkowie, setCzlonkowie] = useState<Profil[]>([]);
   const [prace, setPrace] = useState<Praca[]>([]);
@@ -202,8 +205,8 @@ export default function Klienci() {
                     <TableHead>Abonament</TableHead>
                     <TableHead className="hidden md:table-cell">Ważny do</TableHead>
                     <TableHead className="text-right">Prace</TableHead>
-                    <TableHead className="text-right">Rachunek</TableHead>
-                    <TableHead className="text-right">Do zapłaty</TableHead>
+                    {widziRozliczenia && <TableHead className="text-right">Rachunek</TableHead>}
+                    {widziRozliczenia && <TableHead className="text-right">Do zapłaty</TableHead>}
                     <TableHead />
                   </TableRow>
                 </TableHeader>
@@ -226,18 +229,26 @@ export default function Klienci() {
                           <TableCell>{k.abonament || "—"}</TableCell>
                           <TableCell className="hidden md:table-cell">{k.waznosc_abonamentu ? fmtData(k.waznosc_abonamentu) : "—"}</TableCell>
                           <TableCell className="text-right">{r?.prace ?? 0}</TableCell>
-                          <TableCell className="text-right font-medium">{(r?.suma ?? 0).toFixed(2).replace(".", ",")} zł</TableCell>
-                          <TableCell className="text-right">
-                            {(r?.doZaplaty ?? 0) > 0
-                              ? <StatusBadge value="do zapłaty" className="font-mono">{r!.doZaplaty.toFixed(2).replace(".", ",")} zł</StatusBadge>
-                              : <StatusBadge value="opłacone">opłacone</StatusBadge>}
-                          </TableCell>
+                          {widziRozliczenia && (
+                            <TableCell className="text-right font-medium">{(r?.suma ?? 0).toFixed(2).replace(".", ",")} zł</TableCell>
+                          )}
+                          {widziRozliczenia && (
+                            <TableCell className="text-right">
+                              {(r?.doZaplaty ?? 0) > 0
+                                ? <StatusBadge value="do zapłaty" className="font-mono">{r!.doZaplaty.toFixed(2).replace(".", ",")} zł</StatusBadge>
+                                : <StatusBadge value="opłacone">opłacone</StatusBadge>}
+                            </TableCell>
+                          )}
                           <TableCell className="text-right">
                             <div className="flex items-center justify-end gap-1">
-                              <Button size="icon" variant="ghost" aria-label="Edytuj abonament" onClick={() => otworzEdycje(k)}><Pencil className="size-4" /></Button>
-                              <Button size="sm" variant="outline" onClick={() => setKartoteka(otwarta ? null : k.id)}>
-                                Kartoteka {otwarta ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
-                              </Button>
+                              {widziRozliczenia && (
+                                <>
+                                  <Button size="icon" variant="ghost" aria-label="Edytuj abonament" onClick={() => otworzEdycje(k)}><Pencil className="size-4" /></Button>
+                                  <Button size="sm" variant="outline" onClick={() => setKartoteka(otwarta ? null : k.id)}>
+                                    Kartoteka {otwarta ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
+                                  </Button>
+                                </>
+                              )}
                             </div>
                           </TableCell>
                         </TableRow>

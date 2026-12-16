@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Plus, FileText, PlayCircle, HelpCircle, GraduationCap, Pencil, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/app-shell";
+import { maUprawnienie, useAuth } from "@/lib/auth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,6 +26,8 @@ function fmtData(d: string) {
 }
 
 export default function Tresci() {
+  const { profil } = useAuth();
+  const moze = maUprawnienie(profil, "tresci");
   const [loading, setLoading] = useState(true);
   const [tresci, setTresci] = useState<Tresc[]>([]);
   const [pytania, setPytania] = useState<PytanieZAutorem[]>([]);
@@ -84,7 +87,7 @@ export default function Tresci() {
       <PageHeader
         title="Treści pracowni"
         description="Instrukcje, tutoriale, kursy i FAQ. To z tego buddy odpowiada członkom."
-        action={<Button onClick={() => otworz(null)}><Plus className="size-4" /> Nowa treść</Button>}
+        action={moze ? <Button onClick={() => otworz(null)}><Plus className="size-4" /> Nowa treść</Button> : <span className="text-xs text-muted-foreground">Podgląd — edycję włącza właściciel w zakładce Zespół</span>}
       />
       <Tabs defaultValue="tresci">
         <TabsList className="mb-4">
