@@ -20,7 +20,7 @@ export type Wypal = {
   szkliwo: string;
   typ: TypWypalu;
   status: StatusWypalu;
-  /** Waga pracy na wadze przy zgłoszeniu — podstawa rozliczenia. */
+  /** Waga pracy na wadze przy zgłoszeniu, podstawa rozliczenia. */
   kg: number;
   etap: 1 | 2;
   cena: number;
@@ -61,8 +61,8 @@ export type Zadanie = {
 
 /** Zadania ręczne; wypały ASAP i prace do odbioru/wysyłki dochodzą automatycznie z kolejki wypałów. */
 export const zadaniaReczne: Zadanie[] = [
-  { id: "Z-1", kategoria: "sklep", tytul: "Outlet: Kubek celadon (Marta K.) — spakować i wysłać", kto: "Anna Lis, Kraków", termin: "2026-11-04", zrobione: false, zrodlo: "outlet" },
-  { id: "Z-2", kategoria: "sklep", tytul: "Outlet: Talerze porcelanowe (Ola N.) — potwierdzić płatność", kto: "Tomasz Bąk, Gdańsk", termin: "2026-11-06", zrobione: false, zrodlo: "outlet" },
+  { id: "Z-1", kategoria: "sklep", tytul: "Outlet: Kubek celadon (Marta K.), spakować i wysłać", kto: "Anna Lis, Kraków", termin: "2026-11-04", zrobione: false, zrodlo: "outlet" },
+  { id: "Z-2", kategoria: "sklep", tytul: "Outlet: Talerze porcelanowe (Ola N.), potwierdzić płatność", kto: "Tomasz Bąk, Gdańsk", termin: "2026-11-06", zrobione: false, zrodlo: "outlet" },
   { id: "Z-3", kategoria: "klient", tytul: "Zamówić 6 kubków firmowych z logo", kto: "Kawiarnia Pora", termin: "2026-11-20", zrobione: false },
   { id: "Z-4", kategoria: "klient", tytul: "Wycena zestawu 12 misek", kto: "Restauracja Zielnik", termin: "2026-11-07", zrobione: false },
   { id: "Z-5", kategoria: "wysylka", tytul: "Odebrać kartony i folię bąbelkową", kto: "pracownia", termin: "2026-11-03", zrobione: true },
@@ -104,7 +104,7 @@ export const magazyn: PozycjaMagazynu[] = [
   { nazwa: "Porcelana", typ: "glina", jednostka: "kg", stan: 12, srednia: 18, ostatniPrzeglad: "2026-10-18", dataZamowienia: "2026-10-01" },
 ];
 
-/** Historia przeglądów (ostatnie 3) — do statystyk. */
+/** Historia przeglądów (ostatnie 3), do statystyk. */
 export type Przeglad = { data: string; stany: Record<string, number> };
 export const przeglady: Przeglad[] = [
   { data: "2026-09-06", stany: { Celadon: 4100, Tenmoku: 1900, Shino: 3900, Przezroczyste: 3300, "Kamionka biała": 70, "Kamionka czerwona": 35, Porcelana: 30 } },
@@ -134,7 +134,7 @@ export const pytaniaOtwarte = [
   { autor: "Jan Wiśniewski", tresc: "Gdzie są gąbki do retuszu?", data: "wczoraj" },
 ];
 
-/** Cennik pracowni — rozliczenie za kilogram, nie za sztukę. */
+/** Cennik pracowni, rozliczenie za kilogram, nie za sztukę. */
 export type Cennik = {
   glinaKg: number;
   biskwitKg: number;

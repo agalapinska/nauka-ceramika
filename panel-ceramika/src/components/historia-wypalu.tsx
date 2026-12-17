@@ -58,7 +58,7 @@ function Zmiana({ pole, z, na }: { pole: string; z: unknown; na: unknown }) {
 }
 
 /**
- * Przycisk z ikoną zegara otwierający oś czasu wypału — wpisy z tabeli `historia`
+ * Przycisk z ikoną zegara otwierający oś czasu wypału, wpisy z tabeli `historia`
  * (zapisywane triggerem w bazie, niezmienialne z poziomu aplikacji).
  */
 export function HistoriaWypalu({ wypalId }: { wypalId: number }) {
@@ -89,13 +89,13 @@ export function HistoriaWypalu({ wypalId }: { wypalId: number }) {
         <DialogContent className="max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Historia wypału W-{wypalId}</DialogTitle>
-          <DialogDescription>Każda zmiana zapisuje się automatycznie — kto, co i kiedy.</DialogDescription>
+          <DialogDescription>Każda zmiana zapisuje się automatycznie: kto, co i kiedy.</DialogDescription>
         </DialogHeader>
         {loading ? (
           <p className="py-4 text-sm text-muted-foreground">Wczytywanie…</p>
         ) : wpisy.length === 0 ? (
           <p className="py-4 text-sm text-muted-foreground">
-            Brak wpisów — historia jest zbierana od wdrożenia dziennika zmian; starsze zdarzenia nie były rejestrowane.
+            Brak wpisów. Historia jest zbierana od wdrożenia dziennika zmian, starszych zdarzeń nie rejestrowaliśmy.
           </p>
         ) : (
           <ol className="relative ml-2 space-y-5 border-l border-border pl-5">

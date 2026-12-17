@@ -1,4 +1,4 @@
-/** Typy wierszy bazy — odpowiadają tabelom w Supabase. */
+/** Typy wierszy bazy, odpowiadają tabelom w Supabase. */
 
 export type Rola = "wlasciciel" | "pracownik" | "czlonek";
 
@@ -226,7 +226,7 @@ export type Wiadomosc = {
   created_at: string;
 };
 
-/** Wpis dziennika zmian (tabela `historia`, zapisywana triggerem w bazie — tylko do odczytu). */
+/** Wpis dziennika zmian (tabela `historia`, zapisywana triggerem w bazie, tylko do odczytu). */
 export type WpisHistorii = {
   id: number;
   tabela: string;

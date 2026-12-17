@@ -80,7 +80,7 @@ export default function Szkliwa() {
     <>
       <PageHeader
         title="Biblioteka szkliw"
-        description="Jak wygląda szkliwo X na glinie Y — wyniki z wypałów."
+        description="Jak wygląda szkliwo X na glinie Y. Wyniki z wypałów."
         action={<Button onClick={() => otworz(null)}><Plus className="size-4" /> Dodaj wpis</Button>}
       />
       <div className="relative mb-6 max-w-md">
@@ -110,7 +110,7 @@ export default function Szkliwa() {
             </CardContent>
           </Card>
         ))}
-        {rows.length === 0 && <p className="text-muted-foreground">{q ? `Brak wpisów dla „${q}".` : "Biblioteka pusta — dodaj pierwszy wpis."}</p>}
+        {rows.length === 0 && <p className="text-muted-foreground">{q ? `Brak wpisów dla „${q}".` : "Biblioteka pusta. Dodaj pierwszy wpis."}</p>}
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>

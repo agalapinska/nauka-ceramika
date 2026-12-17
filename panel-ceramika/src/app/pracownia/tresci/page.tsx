@@ -95,7 +95,7 @@ export default function Tresci() {
       <PageHeader
         title="Treści pracowni"
         description="Instrukcje, tutoriale, kursy i FAQ. To z tego buddy odpowiada członkom."
-        action={moze ? <Button onClick={() => otworz(null)}><Plus className="size-4" /> Nowa treść</Button> : <span className="text-xs text-muted-foreground">Podgląd — edycję włącza właściciel w zakładce Zespół</span>}
+        action={moze ? <Button onClick={() => otworz(null)}><Plus className="size-4" /> Nowa treść</Button> : <span className="text-xs text-muted-foreground">Podgląd, edycję włącza właściciel w zakładce Zespół</span>}
       />
       <Tabs defaultValue="tresci">
         <TabsList className="mb-4">
@@ -130,7 +130,7 @@ export default function Tresci() {
                 <PustyStan
                   ikona={BookOpen}
                   tytul="Brak treści"
-                  opis="Instrukcje, tutoriale, kursy i FAQ — dodaj pierwszą treść dla członków."
+                  opis="Instrukcje, tutoriale, kursy i FAQ. Dodaj pierwszą treść dla członków."
                   akcja={moze ? <Button size="sm" onClick={() => otworz(null)}><Plus className="size-4" /> Nowa treść</Button> : undefined}
                 />
               </div>
@@ -147,7 +147,7 @@ export default function Tresci() {
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <Textarea
-                    placeholder="Odpowiedz raz — trafi do bazy i buddy odpowie następnym razem sam."
+                    placeholder="Odpowiedz raz, a odpowiedź trafi do bazy i buddy następnym razem odpowie sam."
                     value={odpowiedzi[p.id] ?? ""}
                     onChange={(e) => setOdpowiedzi((o) => ({ ...o, [p.id]: e.target.value }))}
                   />
@@ -183,7 +183,7 @@ export default function Tresci() {
         <DialogContent className="max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{edytowana ? "Edytuj treść" : "Nowa treść"}</DialogTitle>
-            <DialogDescription>Instrukcja, tutorial, FAQ albo kurs — widoczne dla członków w wiki.</DialogDescription>
+            <DialogDescription>Instrukcja, tutorial, FAQ albo kurs. Widoczne dla członków w wiki.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4">
             <div className="grid grid-cols-2 gap-4">

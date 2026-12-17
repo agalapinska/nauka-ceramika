@@ -271,7 +271,7 @@ export default function Klienci() {
                           <TableRow>
                             <TableCell colSpan={7} className="bg-secondary/40 p-4">
                               <div className="mb-3 flex items-center justify-between">
-                                <div className="text-sm font-medium">Kartoteka — pozycje rachunku</div>
+                                <div className="text-sm font-medium">Kartoteka: pozycje rachunku</div>
                                 {(r?.doZaplaty ?? 0) > 0 && (
                                   <Button size="sm" onClick={() => oplacWszystko(k.id)}><CheckCheck className="size-4" /> Oznacz wszystko jako opłacone</Button>
                                 )}
@@ -298,7 +298,7 @@ export default function Klienci() {
                                       <TableCell className={`text-right ${p.oplacone ? "text-muted-foreground" : "font-medium"}`}>{p.kwota.toFixed(2).replace(".", ",")} zł</TableCell>
                                     </TableRow>
                                   ))}
-                                  {(r?.pozycje ?? []).length === 0 && <TableRow><TableCell colSpan={6} className="py-6 text-center text-muted-foreground">Brak pozycji — członek nie zgłosił jeszcze prac ani wypałów.</TableCell></TableRow>}
+                                  {(r?.pozycje ?? []).length === 0 && <TableRow><TableCell colSpan={6} className="py-6 text-center text-muted-foreground">Brak pozycji. Członek nie zgłosił jeszcze prac ani wypałów.</TableCell></TableRow>}
                                 </TableBody>
                               </Table>
                             </TableCell>
@@ -349,7 +349,7 @@ export default function Klienci() {
                         <PustyStan
                           ikona={Users}
                           tytul="Brak kontaktów"
-                          opis="Klienci bez konta w panelu — zamówienia, zlecenia, vouchery."
+                          opis="Klienci bez konta w panelu: zamówienia, zlecenia, vouchery."
                           akcja={<Button size="sm" onClick={() => otworzKontakt(null)}><Plus className="size-4" /> Dodaj kontakt</Button>}
                         />
                       </TableCell>
@@ -395,7 +395,7 @@ export default function Klienci() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{edytowanyKontakt ? "Edytuj kontakt" : "Nowy kontakt"}</DialogTitle>
-            <DialogDescription>Klient bez konta w panelu — zamówienia, zlecenia, vouchery.</DialogDescription>
+            <DialogDescription>Klient bez konta w panelu: zamówienia, zlecenia, vouchery.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4">
             <div className="grid gap-2">

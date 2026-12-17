@@ -55,7 +55,7 @@ export default function Buddy() {
 
   useEffect(() => {
     if (profil && msgs.length === 0) {
-      setMsgs([{ rola: "buddy", tresc: `Cześć ${profil.imie.split(" ")[0]}! Jestem buddy pracowni. Zapytaj mnie, co możesz robić, gdzie co jest albo jak działa wypał. Odpowiadam z treści pracowni — czego nie wiem, przekazuję pracowni.` }]);
+      setMsgs([{ rola: "buddy", tresc: `Cześć ${profil.imie.split(" ")[0]}! Jestem buddy pracowni. Zapytaj mnie, co możesz robić, gdzie co jest albo jak działa wypał. Odpowiadam z treści pracowni. Czego nie wiem, przekazuję pracowni.` }]);
     }
   }, [profil, msgs.length]);
 
@@ -69,14 +69,14 @@ export default function Buddy() {
       setMsgs((m) => [...m, { rola: "ja", tresc: q }, { rola: "buddy", tresc: odp, zrodlo: trafienia.map((x) => x.tytul).join(" · ") }]);
       return;
     }
-    setMsgs((m) => [...m, { rola: "ja", tresc: q }, { rola: "buddy", tresc: "Nie mam tego jeszcze w bazie pracowni. Przekazałam pytanie pracowni — odpowiedź pojawi się tutaj i w FAQ.", brak: true }]);
+    setMsgs((m) => [...m, { rola: "ja", tresc: q }, { rola: "buddy", tresc: "Nie mam tego jeszcze w bazie pracowni. Przekazałam pytanie pracowni. Odpowiedź pojawi się tutaj i w FAQ.", brak: true }]);
     await supabase.from("pytania").insert({ autor_id: profil.id, tresc: q, status: "otwarte" });
     await wczytaj();
   }
 
   return (
     <>
-      <PageHeader title="Buddy pracowni" description="Asystent odpowiada z treści Twojej pracowni. Czego nie wie — przekazuje pracowni." />
+      <PageHeader title="Buddy pracowni" description="Asystent odpowiada z treści Twojej pracowni. Czego nie wie, przekazuje pracowni." />
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="flex h-[calc(100vh-14rem)] flex-col lg:col-span-2">
           <CardContent className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">

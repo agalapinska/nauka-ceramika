@@ -316,8 +316,8 @@ export default function Wypaly() {
                     <Select value={form.etap} onValueChange={(v) => setForm({ ...form, etap: (v as string) ?? "1" })}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="1">1. wypał — biskwit ({cennik?.biskwit_kg} zł/kg)</SelectItem>
-                        <SelectItem value="2">2. wypał — szkliwny ({cennik?.szkliwny_kg} zł/kg)</SelectItem>
+                        <SelectItem value="1">1. wypał: biskwit ({cennik?.biskwit_kg} zł/kg)</SelectItem>
+                        <SelectItem value="2">2. wypał: szkliwny ({cennik?.szkliwny_kg} zł/kg)</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>

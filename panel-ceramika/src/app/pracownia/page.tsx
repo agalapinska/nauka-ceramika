@@ -143,7 +143,7 @@ export default function Pulpit() {
 
   return (
     <>
-      <PageHeader title="Dzień dobry!" description={`${new Date().toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} — co się dzieje w pracowni.${stanNa ? ` · stan na ${stanNa}` : ""}`} />
+      <PageHeader title="Dzień dobry!" description={`${new Date().toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · co się dzieje w pracowni.${stanNa ? ` · stan na ${stanNa}` : ""}`} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {kpi.map((k) => (
           <Card key={k.label}>
@@ -216,7 +216,7 @@ export default function Pulpit() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><MessageCircleQuestion className="size-4" /> Pytania od członków</CardTitle>
-              <CardDescription>Bez odpowiedzi w bazie — odpowiedz raz, baza rośnie</CardDescription>
+              <CardDescription>Bez odpowiedzi w bazie. Odpowiedz raz, baza rośnie</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               {pytania.slice(0, 3).map((p) => (

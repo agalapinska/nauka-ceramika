@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description: "Platforma dla pracowni ceramicznych i ich członków",
 };
 
-// Ustawia klasę dark zanim React wystartuje — bez mignięcia jasnego tła.
+// Ustawia klasę dark zanim React wystartuje, bez mignięcia jasnego tła.
 const skryptMotywu = `try{var m=localStorage.getItem("motyw");var c=m==="ciemny";if(c)document.documentElement.classList.add("dark")}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

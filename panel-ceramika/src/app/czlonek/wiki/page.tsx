@@ -40,7 +40,7 @@ export default function Wiki() {
 
   return (
     <>
-      <PageHeader title="Wiki" description="Przepisy, zasady wypału, techniki i kalkulatory — treści Twojej pracowni." />
+      <PageHeader title="Wiki" description="Przepisy, zasady wypału, techniki i kalkulatory. Treści Twojej pracowni." />
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <div className="relative mb-4">
@@ -48,7 +48,7 @@ export default function Wiki() {
             <Input className="pl-9" placeholder="Szukaj w wiki…" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
           {laduje && <SkeletonTabeli wiersze={5} />}
-          {!laduje && rows.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nic nie znalazłam. Zapytaj Buddy’ego — przekaże pytanie pracowni.</p>}
+          {!laduje && rows.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nic nie znalazłam. Zapytaj Buddy’ego, a przekaże pytanie pracowni.</p>}
           <div className="space-y-6">
             {DZIALY.map((d) => {
               const wDziale = rows.filter((t) => t.typ === d.typ);

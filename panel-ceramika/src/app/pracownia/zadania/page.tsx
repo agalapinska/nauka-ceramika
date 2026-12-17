@@ -22,7 +22,7 @@ const DZIS = new Date().toISOString().slice(0, 10);
 const kategorieZadan: { id: KategoriaZadania; label: string; opis: string }[] = [
   { id: "sklep", label: "Zamówienia sklepu", opis: "Zamówienia produktów i zleceń ze sklepu" },
   { id: "klient", label: "Sprawy klientów", opis: "Zlecenia i sprawy indywidualne" },
-  { id: "asap", label: "Wypały ASAP", opis: "Wypały z dopłatą — do pieca w pierwszej kolejności" },
+  { id: "asap", label: "Wypały ASAP", opis: "Wypały z dopłatą, do pieca w pierwszej kolejności" },
   { id: "wysylka", label: "Wydania i wysyłki", opis: "Prace do odbioru lub spakowania i wysyłki" },
 ];
 const ikony: Record<KategoriaZadania, typeof Flame> = { sklep: ShoppingBag, klient: Users, asap: Flame, wysylka: Truck };
@@ -113,7 +113,7 @@ export default function Zadania() {
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>Nowe zadanie</DialogTitle>
-                <DialogDescription>Zadanie ręczne — zamówienie, sprawa klienta, cokolwiek do zrobienia.</DialogDescription>
+                <DialogDescription>Zadanie ręczne: zamówienie, sprawa klienta, cokolwiek do zrobienia.</DialogDescription>
               </DialogHeader>
               <div className="grid gap-4">
                 <div className="grid gap-2">

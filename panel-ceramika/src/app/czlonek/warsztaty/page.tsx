@@ -92,7 +92,7 @@ export default function Warsztaty() {
         })}
         {warsztaty.length === 0 && (
           <div className="col-span-full">
-            <PustyStan ikona={CalendarDays} tytul="Brak zaplanowanych warsztatów" opis="Pracownia doda terminy — pojawią się tutaj." />
+            <PustyStan ikona={CalendarDays} tytul="Brak zaplanowanych warsztatów" opis="Pracownia doda terminy i pojawią się tutaj." />
           </div>
         )}
         <Card className="border-dashed">
@@ -100,7 +100,7 @@ export default function Warsztaty() {
             <CardTitle className="text-base">Pakiet 3 warsztatów</CardTitle>
             <CardDescription>Dowolne 3 warsztaty w ciągu 6 miesięcy. Oszczędzasz 90 zł.</CardDescription>
           </CardHeader>
-          <CardContent><Button variant="secondary">Kup pakiet — 400 zł</Button></CardContent>
+          <CardContent><Button variant="secondary">Kup pakiet za 400 zł</Button></CardContent>
         </Card>
       </div>
     </>

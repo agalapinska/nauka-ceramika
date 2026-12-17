@@ -22,7 +22,7 @@ export type KosztSzkliwa = {
 /**
  * Koszt szkliw pracowni dla 2. wypału. Gdy w cenniku ustawiono zużycie (g/kg gliny),
  * zużycie = kg pracy × stawka, dzielone równo między wybrane szkliwa, a cena liczona
- * proporcjonalnie do porcji (1 g ≈ 1 ml). Przy zużyciu 0 — ryczałt: 1 porcja za szkliwo.
+ * proporcjonalnie do porcji (1 g ≈ 1 ml). Przy zużyciu 0, ryczałt: 1 porcja za szkliwo.
  */
 export function kosztSzkliw(
   kg: number,

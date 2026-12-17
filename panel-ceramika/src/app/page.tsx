@@ -18,12 +18,12 @@ const FUNKCJE = [
   { icon: Scale, tytul: "Rozliczenia za kilogram", opis: "Cennik za kg gliny i wypału, szkliwa naliczane proporcjonalnie do wagi pracy. Rachunek członka liczy się sam." },
   { icon: Boxes, tytul: "Magazyn szkliw i glin", opis: "Stany, przeglądy co dwa tygodnie, ostrzeżenia „zamów” i rozchód każdego szkliwa wyliczany z wypałów." },
   { icon: Users2, tytul: "Zespół i uprawnienia", opis: "Konta pracowników z uprawnieniami do odklikania: raporty, cennik, warsztaty, treści, magazyn. Resztą zarządza właścicielka." },
-  { icon: History, tytul: "Historia zmian", opis: "Każda zmiana wypału, opłaty czy abonamentu zapisuje się automatycznie — kto, co i kiedy. Nic nie ginie bez śladu." },
+  { icon: History, tytul: "Historia zmian", opis: "Każda zmiana wypału, opłaty czy abonamentu zapisuje się automatycznie: kto, co i kiedy. Nic nie ginie bez śladu." },
   { icon: BellRing, tytul: "Powiadomienia o odbiorze", opis: "Praca wychodzi z pieca, a członek dostaje maila, że czeka na półce. Mniej pisania, mniej leżakowania." },
 ];
 
 const DLA_CZLONKOW = [
-  { icon: Flame, tekst: "Status każdej pracy na żywo — od suszenia po odbiór" },
+  { icon: Flame, tekst: "Status każdej pracy na żywo, od suszenia po odbiór" },
   { icon: Receipt, tekst: "Rachunek bez niespodzianek, naliczany z wagi" },
   { icon: GraduationCap, tekst: "Kursy „na konkretną rzecz” i wiki pracowni" },
   { icon: CalendarDays, tekst: "Zapisy na warsztaty w dwa kliknięcia" },
@@ -81,13 +81,13 @@ export default function Home() {
       <section className="border-b bg-gradient-to-b from-secondary/50 to-background">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-16 md:py-24 lg:grid-cols-2">
           <div className="animate-in fade-in-0 slide-in-from-bottom-4 duration-700">
-            <Badge variant="outline" className="mb-4">Pilotaż z prawdziwymi pracowniami — bez opłat</Badge>
+            <Badge variant="outline" className="mb-4">Pilotaż z prawdziwymi pracowniami, bez opłat</Badge>
             <h1 className="text-4xl font-semibold tracking-tight text-balance md:text-5xl">
               Pracownia ceramiczna bez zeszytu, karteczek i arkuszy
             </h1>
             <p className="mt-4 max-w-xl text-lg text-muted-foreground">
               Panel Ceramika łączy pracownię z jej członkami: kolejka wypałów, rozliczenia za kilogram,
-              magazyn szkliw, kursy i warsztaty — w jednym miejscu, na żywo.
+              magazyn szkliw, kursy i warsztaty. Wszystko w jednym miejscu, na żywo.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Button render={<Link href="/logowanie/?rejestracja=1&typ=pracownia" />} nativeButton={false} size="lg">
@@ -131,7 +131,7 @@ export default function Home() {
       {/* Funkcje */}
       <section id="funkcje" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-16 md:py-20">
         <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">Wszystko, co dzieje się w pracowni</h2>
-        <p className="mt-2 max-w-2xl text-muted-foreground">Od przyjęcia pracy do rozliczenia — bez przepisywania między zeszytem, Messengerem i Excelem.</p>
+        <p className="mt-2 max-w-2xl text-muted-foreground">Od przyjęcia pracy do rozliczenia, bez przepisywania między zeszytem, Messengerem i Excelem.</p>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FUNKCJE.map((f) => (
             <Card key={f.tytul} className="transition-all hover:-translate-y-0.5 hover:shadow-md">
@@ -151,9 +151,9 @@ export default function Home() {
       <section id="czlonkowie" className="border-y bg-secondary/30">
         <div className="mx-auto grid w-full max-w-6xl scroll-mt-20 gap-10 px-4 py-16 md:py-20 lg:grid-cols-2">
           <div>
-            <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">Członkowie widzą swoje prace, nie chaos</h2>
+            <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">Członkowie zawsze wiedzą, co z ich pracami</h2>
             <p className="mt-2 max-w-xl text-muted-foreground">
-              Każda osoba z pracowni ma własne konto: wie, co się dzieje z jej pracą, ile zapłaci i kiedy odebrać —
+              Każda osoba z pracowni ma własne konto: wie, co się dzieje z jej pracą, ile zapłaci i kiedy odebrać,
               bez dopytywania na grupie.
             </p>
             <Button render={<Link href="/logowanie/?rejestracja=1" />} nativeButton={false} variant="outline" className="mt-6">
@@ -186,7 +186,7 @@ export default function Home() {
           <CardContent className="flex flex-col items-start justify-between gap-4 pt-6 sm:flex-row sm:items-center">
             <div>
               <h3 className="text-lg font-semibold">Prowadzisz pracownię ceramiczną?</h3>
-              <p className="text-sm text-muted-foreground">Załóż konto, ustaw cennik i zaproś członków jednym linkiem. W pilotażu — bez opłat.</p>
+              <p className="text-sm text-muted-foreground">Załóż konto, ustaw cennik i zaproś członków jednym linkiem. W pilotażu bez opłat.</p>
             </div>
             <Button render={<Link href="/logowanie/?rejestracja=1&typ=pracownia" />} nativeButton={false} size="lg" className="shrink-0">
               Załóż pracownię <ArrowRight className="size-4" />

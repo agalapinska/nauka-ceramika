@@ -100,15 +100,15 @@ export default function Cennik() {
       <PageHeader
         title="Cennik"
         description="Stawki za kilogram, które widzą członkowie przy zgłaszaniu prac. Zmiana działa od następnego zgłoszenia."
-        action={moze ? <Button onClick={zapisz} disabled={zapisano}>Zapisz cennik</Button> : <span className="text-xs text-muted-foreground">Podgląd — edycję włącza właściciel w zakładce Zespół</span>}
+        action={moze ? <Button onClick={zapisz} disabled={zapisano}>Zapisz cennik</Button> : <span className="text-xs text-muted-foreground">Podgląd, edycję włącza właściciel w zakładce Zespół</span>}
       />
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader><CardTitle className="text-base">Wypały i glina</CardTitle><CardDescription>Rozliczenie za kg wg wagi z wagi przy zgłoszeniu. Sztuka tylko dla zleceń.</CardDescription></CardHeader>
           <CardContent className="grid gap-5 sm:grid-cols-2">
             {pole("Glina z pracowni", "glina_kg", "zł / kg")}
-            {pole("1. wypał — biskwit", "biskwit_kg", "zł / kg")}
-            {pole("2. wypał — szkliwny (1050 °C)", "szkliwny_kg", "zł / kg")}
+            {pole("1. wypał: biskwit", "biskwit_kg", "zł / kg")}
+            {pole("2. wypał: szkliwny (1050 °C)", "szkliwny_kg", "zł / kg")}
             {pole("Dopłata ASAP", "asap_procent", "% do stawki wypału")}
             {pole("Limit leżenia na półce", "limit_polki_dni", "dni od gotowości")}
             {pole("Zużycie szkliwa", "szkliwo_g_kg", "g szkliwa na kg gliny (0 = ryczałt: 1 porcja za szkliwo)")}

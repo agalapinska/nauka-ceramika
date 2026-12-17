@@ -202,7 +202,7 @@ export default function Galeria() {
     <>
       <PageHeader
         title="Galeria i outlet"
-        description="Prace członków pracowni. Odwdzięcz się — kup czyjś kubek."
+        description="Prace członków pracowni. Odwdzięcz się i kup czyjś kubek."
         action={
           <Dialog open={openNowa} onOpenChange={(v) => { setOpenNowa(v); if (!v) setFoto({ url: "", wgrywa: false, blad: "" }); }}>
             <DialogTrigger render={<Button />}><Upload className="size-4" /> Opublikuj pracę</DialogTrigger>
@@ -251,7 +251,7 @@ export default function Galeria() {
       <Dialog open={!!komentarzeDla} onOpenChange={(v) => !v && setKomentarzeDla(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Komentarze — {komentarzeDla?.tytul}</DialogTitle>
+            <DialogTitle>Komentarze: {komentarzeDla?.tytul}</DialogTitle>
           </DialogHeader>
           <div className="max-h-64 space-y-3 overflow-y-auto">
             {komentarzeDla && komentarze(komentarzeDla).map((k) => (
@@ -260,7 +260,7 @@ export default function Galeria() {
                 {k.tresc}
               </div>
             ))}
-            {komentarzeDla && komentarze(komentarzeDla).length === 0 && <p className="text-sm text-muted-foreground">Jeszcze nikt nie skomentował — bądź pierwsza!</p>}
+            {komentarzeDla && komentarze(komentarzeDla).length === 0 && <p className="text-sm text-muted-foreground">Jeszcze nikt nie skomentował. Bądź pierwsza!</p>}
           </div>
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); dodajKomentarz(); }}>
             <Input placeholder="Napisz komentarz…" value={nowyKomentarz} onChange={(e) => setNowyKomentarz(e.target.value)} />

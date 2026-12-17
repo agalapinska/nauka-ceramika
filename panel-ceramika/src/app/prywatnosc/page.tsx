@@ -3,7 +3,7 @@ import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
-export const metadata = { title: "Polityka prywatności — Panel Ceramika" };
+export const metadata = { title: "Polityka prywatności | Panel Ceramika" };
 
 const sekcje: { tytul: string; tresc: string }[] = [
   {
@@ -14,7 +14,7 @@ const sekcje: { tytul: string; tresc: string }[] = [
   {
     tytul: "2. Jakie dane zbieramy i po co",
     tresc:
-      "Imię i nazwisko, adres e-mail oraz opcjonalnie telefon — żeby prowadzić Twoje konto, rozliczać prace (glina, wypały, szkliwa), zapisywać Cię na warsztaty i powiadamiać, że praca czeka do odbioru. Dodatkowo przechowujemy dane, które sama/sam wprowadzasz: opisy prac, zdjęcia, wpisy w galerii, pytania do pracowni.",
+      "Imię i nazwisko, adres e-mail oraz opcjonalnie telefon, żeby prowadzić Twoje konto, rozliczać prace (glina, wypały, szkliwa), zapisywać Cię na warsztaty i powiadamiać, że praca czeka do odbioru. Dodatkowo przechowujemy dane, które sama/sam wprowadzasz: opisy prac, zdjęcia, wpisy w galerii, pytania do pracowni.",
   },
   {
     tytul: "3. Gdzie dane są przechowywane",
@@ -44,7 +44,7 @@ export default function Prywatnosc() {
       <div className="mb-8 text-center">
         <div className="mx-auto mb-4 size-14 rounded-full bg-primary" />
         <h1 className="text-3xl font-semibold tracking-tight">Polityka prywatności</h1>
-        <p className="mt-2 max-w-md text-muted-foreground">Krótko i po ludzku — co dzieje się z Twoimi danymi w Panelu Ceramika.</p>
+        <p className="mt-2 max-w-md text-muted-foreground">Krótko i po ludzku: co dzieje się z Twoimi danymi w Panelu Ceramika.</p>
       </div>
       <Card className="w-full max-w-2xl">
         <CardHeader>

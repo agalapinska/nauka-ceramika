@@ -104,7 +104,7 @@ export default function Rachunek() {
         <TabsContent value="wszystko">{tabela(pozycje)}</TabsContent>
       </Tabs>
       <Card className="mt-6 border-dashed">
-        <CardHeader><CardTitle className="text-base">Jak liczymy</CardTitle><CardDescription>Waga z wagi w pracowni przy zgłoszeniu. ASAP mnoży stawkę wypału. Własne szkliwa nic nie kosztują, szkliwa pracowni liczone za porcję. Płatność na miejscu — pracownia oznacza pozycję jako „opłacone”.</CardDescription></CardHeader>
+        <CardHeader><CardTitle className="text-base">Jak liczymy</CardTitle><CardDescription>Waga z wagi w pracowni przy zgłoszeniu. ASAP mnoży stawkę wypału. Własne szkliwa nic nie kosztują, szkliwa pracowni według cennika. Płatność na miejscu, pracownia oznacza pozycję jako „opłacone”.</CardDescription></CardHeader>
       </Card>
     </>
   );

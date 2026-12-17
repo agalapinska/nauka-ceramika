@@ -116,19 +116,19 @@ export default function WarsztatyPracowni() {
       <PageHeader
         title="Warsztaty"
         description="Oferta warsztatów, terminy, miejsca i lista zapisanych z opłatami i obecnością."
-        action={moze ? <Button onClick={otworzNowy}><Plus className="size-4" /> Nowy warsztat</Button> : <span className="text-xs text-muted-foreground">Podgląd — edycję włącza właściciel w zakładce Zespół</span>}
+        action={moze ? <Button onClick={otworzNowy}><Plus className="size-4" /> Nowy warsztat</Button> : <span className="text-xs text-muted-foreground">Podgląd, edycję włącza właściciel w zakładce Zespół</span>}
       />
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{edytowany ? "Edytuj warsztat" : "Nowy warsztat"}</DialogTitle>
-            <DialogDescription>Tytuł, termin, liczba miejsc i cena — to widzą zapisujący się.</DialogDescription>
+            <DialogDescription>Tytuł, termin, liczba miejsc i cena. To widzą zapisujący się.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4">
             <div className="grid gap-2">
               <Label htmlFor="tytul">Tytuł</Label>
-              <Input id="tytul" placeholder="np. Toczenie na kole — start" value={form.tytul} onChange={(e) => setForm({ ...form, tytul: e.target.value })} />
+              <Input id="tytul" placeholder="np. Toczenie na kole dla początkujących" value={form.tytul} onChange={(e) => setForm({ ...form, tytul: e.target.value })} />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
@@ -211,7 +211,7 @@ export default function WarsztatyPracowni() {
                     <div className="grid gap-1.5">
                       <Label className="text-xs">Członek</Label>
                       <Select value={nowyZapis.czlonekId} onValueChange={(v) => setNowyZapis({ ...nowyZapis, czlonekId: (v as string) ?? "" })}>
-                        <SelectTrigger className="w-44"><SelectValue placeholder="— lub gość —" /></SelectTrigger>
+                        <SelectTrigger className="w-44"><SelectValue placeholder="lub gość" /></SelectTrigger>
                         <SelectContent>
                           {czlonkowie.map((c) => <SelectItem key={c.id} value={c.id}>{c.imie}</SelectItem>)}
                         </SelectContent>
@@ -240,7 +240,7 @@ export default function WarsztatyPracowni() {
           <PustyStan
             ikona={CalendarDays}
             tytul="Brak warsztatów"
-            opis="Dodaj pierwszy warsztat — terminy i zapisy pojawią się tutaj."
+            opis="Dodaj pierwszy warsztat, a terminy i zapisy pojawią się tutaj."
             akcja={moze ? <Button size="sm" onClick={otworzNowy}><Plus className="size-4" /> Nowy warsztat</Button> : undefined}
           />
         )}

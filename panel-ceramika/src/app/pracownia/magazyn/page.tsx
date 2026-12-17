@@ -218,7 +218,7 @@ export default function Magazyn() {
       <PageHeader
         title="Magazyn szkliw i glin"
         description="Szkliwa kupne (fluidowe w ml, proszkowe w g) i gliny w kg. Średnie zużycie liczone z przeglądów co 2 tygodnie."
-        action={moze ? <div className="flex gap-2">{dialogDodania}{dialogPrzegladu}</div> : <span className="text-xs text-muted-foreground">Podgląd — edycję włącza właściciel w zakładce Zespół</span>}
+        action={moze ? <div className="flex gap-2">{dialogDodania}{dialogPrzegladu}</div> : <span className="text-xs text-muted-foreground">Podgląd, edycję włącza właściciel w zakładce Zespół</span>}
       />
 
       {czasNaPrzeglad ? (
@@ -227,7 +227,7 @@ export default function Magazyn() {
             <CalendarClock className="mt-0.5 size-5 text-amber-600 dark:text-amber-400" />
             <div className="flex-1">
               <CardTitle className="text-base">
-                {ostatni ? `Sprawdź magazyn — ostatni przegląd ${dniOdPrzegladu} dni temu (${fmt(ostatni)})` : "Zrób pierwszy przegląd magazynu"}
+                {ostatni ? `Sprawdź magazyn, ostatni przegląd ${dniOdPrzegladu} dni temu (${fmt(ostatni)})` : "Zrób pierwszy przegląd magazynu"}
               </CardTitle>
               <CardDescription>Przegląd zamienia szacunki na fakty i aktualizuje średnie zużycie.</CardDescription>
             </div>
@@ -252,7 +252,7 @@ export default function Magazyn() {
             <div>
               <CardTitle className="text-base">Zamów: {ostrzezenia.map((o) => o.nazwa).join(", ")}</CardTitle>
               <CardDescription>
-                Stan poniżej średniego miesięcznego zużycia — {ostrzezenia.map((o) => `${o.nazwa}: ~${Math.round(o.dniZapasu)} dni`).join(", ")}.
+                Stan poniżej średniego miesięcznego zużycia, {ostrzezenia.map((o) => `${o.nazwa}: ~${Math.round(o.dniZapasu)} dni`).join(", ")}.
               </CardDescription>
             </div>
           </CardHeader>
@@ -300,13 +300,13 @@ export default function Magazyn() {
                       {p.srednia > 0 && Number.isFinite(p.dniZapasu) && <> · przy tym tempie zostało ~{Math.round(p.dniZapasu)} dni</>}
                     </p>
                     {p.typ === "glina" && p.data_zamowienia && (
-                      <p className="mt-1 text-xs text-muted-foreground">Zamówiona {fmt(p.data_zamowienia)}{dni(p.data_zamowienia, DZIS) > 75 ? " — leży długo, sprawdź twardość" : ""}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">Zamówiona {fmt(p.data_zamowienia)}{dni(p.data_zamowienia, DZIS) > 75 ? ", leży długo, sprawdź twardość" : ""}</p>
                     )}
                   </CardContent>
                 </Card>
               );
             })}
-            {pozycje.length === 0 && <p className="text-muted-foreground">Magazyn pusty — dodaj pierwszą pozycję.</p>}
+            {pozycje.length === 0 && <p className="text-muted-foreground">Magazyn pusty. Dodaj pierwszą pozycję.</p>}
           </div>
         </TabsContent>
 
@@ -354,7 +354,7 @@ export default function Magazyn() {
             </CardHeader>
             <CardContent className="p-0">
               {przeglady.length < 2 ? (
-                <p className="px-6 pb-6 text-sm text-muted-foreground">Za mało przeglądów — statystyki pojawią się po drugim przeglądzie.</p>
+                <p className="px-6 pb-6 text-sm text-muted-foreground">Za mało przeglądów. Statystyki pojawią się po drugim przeglądzie.</p>
               ) : (
                 <Table>
                   <TableHeader>

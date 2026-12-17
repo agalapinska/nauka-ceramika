@@ -1,7 +1,7 @@
 import { supabase } from "@/lib/supabase";
 
 /**
- * Wgrywa zdjęcie do bucketu `zdjecia` (ścieżka zaczyna się od uid — wymóg polityk RLS)
+ * Wgrywa zdjęcie do bucketu `zdjecia` (ścieżka zaczyna się od uid, wymóg polityk RLS)
  * i zwraca publiczny URL. Rzuca błąd z czytelnym komunikatem.
  */
 export async function wgrajZdjecie(file: File, uid: string): Promise<string> {

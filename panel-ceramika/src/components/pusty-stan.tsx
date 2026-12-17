@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 
-/** Pusty stan z ikoną, podpowiedzią i opcjonalnym CTA — zamiast gołego „Brak X". */
+/** Pusty stan z ikoną, podpowiedzią i opcjonalnym CTA, zamiast gołego „Brak X". */
 export function PustyStan({
   ikona: Ikona,
   tytul,

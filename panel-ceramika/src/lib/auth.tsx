@@ -48,7 +48,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await wczytajProfil(s);
       setLaduje(false);
       if (_e === "PASSWORD_RECOVERY") {
-        // Link "zapomniałam hasła" loguje sesją odzyskiwania — od razu do zmiany hasła.
+        // Link "zapomniałam hasła" loguje sesją odzyskiwania, od razu do zmiany hasła.
         router.replace("/konto/");
       }
     });
@@ -92,7 +92,7 @@ export function maUprawnienie(profil: Profil | null, klucz: Uprawnienie): boolea
   return profil.rola === "pracownik" && !!profil.uprawnienia?.[klucz];
 }
 
-/** Pilnuje dostępu do sekcji: przekierowuje na /logowanie, a przy złej roli — na właściwy panel. */
+/** Pilnuje dostępu do sekcji: przekierowuje na /logowanie, a przy złej roli na właściwy panel. */
 export function Chronione({ rola, children }: { rola?: Rola; children: React.ReactNode }) {
   const { sesja, profil, laduje } = useAuth();
   const router = useRouter();

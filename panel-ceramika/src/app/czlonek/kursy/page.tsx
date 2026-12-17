@@ -60,7 +60,7 @@ export default function Kursy() {
 
   return (
     <>
-      <PageHeader title="Kursy na konkretną rzecz" description="Krok po kroku — od pomysłu do gotowego przedmiotu. Postęp zapisuje się na Twoim koncie." />
+      <PageHeader title="Kursy na konkretną rzecz" description="Krok po kroku, od pomysłu do gotowego przedmiotu. Postęp zapisuje się na Twoim koncie." />
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <Card>
           <CardHeader className="pb-2"><CardDescription>Punkty</CardDescription></CardHeader>
@@ -120,7 +120,7 @@ export default function Kursy() {
               <CardTitle className="text-base">Lepię w domu? Pakiet startowy</CardTitle>
               <CardDescription>Zestaw DIY + zniżka na wypał w pracowni + dostęp do kursu „Zrób kubek”.</CardDescription>
             </CardHeader>
-            <CardContent><Button variant="secondary">Zobacz pakiet — 149 zł</Button></CardContent>
+            <CardContent><Button variant="secondary">Zobacz pakiet za 149 zł</Button></CardContent>
           </Card>
         </div>
         <Card>

@@ -272,7 +272,7 @@ export default function MojePrace() {
         <Card className="mb-6 border-emerald-200 bg-emerald-50 dark:border-emerald-400/20 dark:bg-emerald-400/10">
           <CardHeader className="flex flex-row items-center gap-3">
             <Bell className="size-5 text-emerald-700 dark:text-emerald-400" />
-            <div><CardTitle className="text-base">Praca po wypale — do odbioru!</CardTitle><CardDescription>{doOdbioru.map((p) => p.tytul).join(", ")} czeka na półce odbiorczej.</CardDescription></div>
+            <div><CardTitle className="text-base">Praca po wypale czeka do odbioru!</CardTitle><CardDescription>{doOdbioru.map((p) => p.tytul).join(", ")} czeka na półce odbiorczej.</CardDescription></div>
           </CardHeader>
         </Card>
       )}
@@ -312,7 +312,7 @@ export default function MojePrace() {
                   <div>
                     <div className="mb-1 flex justify-between text-xs text-muted-foreground"><span>{w.asap ? "ASAP" : "standard"} · oddane {fmt(w.data)} · <StatusBadge value={w.status} className="text-[10px]" /></span><span>{prog.procent}%</span></div>
                     <Progress value={prog.procent} />
-                    {naPolce > 0 && <p className={`mt-1 text-xs ${naPolce > cennik.limit_polki_dni ? "text-red-700 dark:text-red-400" : "text-muted-foreground"}`}>Na półce od {naPolce} dni{naPolce > cennik.limit_polki_dni ? ` — ponad limit ${cennik.limit_polki_dni} dni` : ""}</p>}
+                    {naPolce > 0 && <p className={`mt-1 text-xs ${naPolce > cennik.limit_polki_dni ? "text-red-700 dark:text-red-400" : "text-muted-foreground"}`}>Na półce od {naPolce} dni{naPolce > cennik.limit_polki_dni ? `, ponad limit ${cennik.limit_polki_dni} dni` : ""}</p>}
                   </div>
                 )}
                 {p.notatka && <p className="text-sm">{p.notatka}</p>}
@@ -335,7 +335,7 @@ export default function MojePrace() {
                 </div>
                 {wTrakcie && w?.status === "do odbioru" && (
                   w.zgubiony ? (
-                    <p className="flex items-center gap-1 text-xs text-muted-foreground"><Search className="size-3" /> zgłoszone — pracownia szuka</p>
+                    <p className="flex items-center gap-1 text-xs text-muted-foreground"><Search className="size-3" /> zgłoszone, pracownia szuka</p>
                   ) : (
                     <button className="self-start text-xs text-muted-foreground underline-offset-2 hover:underline" onClick={() => zglosZgubienie(w, p)}>
                       Nie mogę znaleźć pracy na półce
@@ -343,7 +343,7 @@ export default function MojePrace() {
                   )
                 )}
                 {zgloszonaZguba === p.id && (
-                  <p className="text-xs font-medium text-green-700 dark:text-green-400">Daliśmy znać pracowni — poszukają i odezwą się.</p>
+                  <p className="text-xs font-medium text-green-700 dark:text-green-400">Daliśmy znać pracowni. Poszukają i odezwą się.</p>
                 )}
               </CardContent>
             </Card>

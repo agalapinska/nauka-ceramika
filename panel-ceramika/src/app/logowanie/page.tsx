@@ -84,7 +84,7 @@ export default function Logowanie() {
       return;
     }
     if (!zgoda) {
-      setBlad("Zaznacz zgodę na przetwarzanie danych — bez niej nie możemy założyć konta.");
+      setBlad("Zaznacz zgodę na przetwarzanie danych, bez niej nie możemy założyć konta.");
       return;
     }
     if (haslo.length < 6) {
@@ -225,8 +225,8 @@ export default function Logowanie() {
               </div>
               <CardDescription>
                 {typKonta === "czlonek"
-                  ? "Konto członka — Twoje prace, rachunek, kursy i zapisy na warsztaty."
-                  : "Konto pracowni — kolejka wypałów, rozliczenia, magazyn i własny link zaproszeń dla członków."}
+                  ? "Konto członka: Twoje prace, rachunek, kursy i zapisy na warsztaty."
+                  : "Konto pracowni: kolejka wypałów, rozliczenia, magazyn i własny link zaproszeń dla członków."}
               </CardDescription>
               <div className="space-y-2">
                 <Label htmlFor="imie">Imię i nazwisko</Label>
@@ -291,7 +291,7 @@ export default function Logowanie() {
                 <Checkbox checked={zgoda} onCheckedChange={(v) => setZgoda(!!v)} className="mt-0.5" />
                 <span>
                   Zgadzam się na przetwarzanie moich danych (imię, e-mail, telefon) przez pracownię w celu prowadzenia
-                  konta — zgodnie z <Link href="/prywatnosc/" className="underline underline-offset-4">polityką prywatności</Link>.
+                  konta, zgodnie z <Link href="/prywatnosc/" className="underline underline-offset-4">polityką prywatności</Link>.
                 </span>
               </label>
               <Button className="w-full" size="lg" onClick={zarejestruj} disabled={wToku || !email || !haslo}>

@@ -207,7 +207,7 @@ export default function ImportDanych() {
 
       {stan && (
         <p className="mt-6 text-sm text-muted-foreground">
-          Import dopisuje rekordy (nie nadpisuje) — nie klikaj dwa razy tej samej sekcji, bo dane się zdublują.
+          Import dopisuje rekordy do istniejących. Nie klikaj dwa razy tej samej sekcji, bo dane się zdublują.
           Zdjęcia i prace członków nie są przenoszone: członkowie zgłaszają prace sami ze swoich kont.
         </p>
       )}

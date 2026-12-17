@@ -100,7 +100,7 @@ export default function Zespol() {
     <>
       <PageHeader
         title="Zespół"
-        description="Pracownicy z dostępem do panelu pracowni. Odhacz, co każda osoba może zmieniać — resztę widzi tylko w podglądzie."
+        description="Pracownicy z dostępem do panelu pracowni. Odhacz, co każda osoba może zmieniać. Resztę widzi tylko w podglądzie."
       />
       <LinkPracownika />
 
@@ -110,7 +110,7 @@ export default function Zespol() {
             <PustyStan
               ikona={Users2}
               tytul="Brak pracowników"
-              opis="Wyślij osobie z zespołu link zaproszenia powyżej — po rejestracji pojawi się tutaj i ustawisz jej uprawnienia."
+              opis="Wyślij osobie z zespołu link zaproszenia powyżej. Po rejestracji pojawi się tutaj i ustawisz jej uprawnienia."
             />
           </CardContent>
         </Card>
