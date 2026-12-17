@@ -19,6 +19,12 @@ export type Pracownia = {
   kod_zaproszenia: string;
   kod_pracownika: string;
   created_at: string;
+  /** Wizytówka na publicznej liście pracowni. */
+  logo_url: string | null;
+  strona_www: string | null;
+  miejscowosc: string | null;
+  /** Hasła oferty oddzielone przecinkami, lecą w pasku na liście pracowni. */
+  oferta: string | null;
 };
 
 export type Profil = {

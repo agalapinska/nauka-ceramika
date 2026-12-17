@@ -3,16 +3,16 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogIn, UserPlus, MailCheck, ArrowLeft, User, Building2 } from "lucide-react";
+import { MailCheck, ArrowLeft, User, Building2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
 import { IkonaMotywu } from "@/components/motyw";
+import { LogoCeramiczne } from "@/components/logo-ceramiczne";
 
 export default function Logowanie() {
   const router = useRouter();
@@ -123,7 +123,7 @@ export default function Logowanie() {
       <div className="relative flex flex-1 flex-col items-center justify-center px-4 py-12">
         <IkonaMotywu className="absolute right-4 top-4" />
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 size-14 rounded-full bg-primary" />
+          <LogoCeramiczne className="mx-auto mb-4" />
           <h1 className="text-3xl font-semibold tracking-tight">Panel Ceramika</h1>
         </div>
         <Card className="w-full max-w-md text-center">
@@ -152,7 +152,7 @@ export default function Logowanie() {
       <div className="relative flex flex-1 flex-col items-center justify-center px-4 py-12">
         <IkonaMotywu className="absolute right-4 top-4" />
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 size-14 rounded-full bg-primary" />
+          <LogoCeramiczne className="mx-auto mb-4" />
           <h1 className="text-3xl font-semibold tracking-tight">Panel Ceramika</h1>
         </div>
         <Card className="w-full max-w-md text-center">
@@ -184,25 +184,15 @@ export default function Logowanie() {
       <IkonaMotywu className="absolute right-4 top-4" />
       <div className="mb-8 text-center">
         <Link href="/" className="group inline-block">
-          <div className="mx-auto mb-4 size-14 rounded-full bg-primary transition-transform group-hover:scale-105" />
+          <LogoCeramiczne className="mx-auto mb-4 transition-transform group-hover:scale-105" />
           <h1 className="text-3xl font-semibold tracking-tight">Panel Ceramika</h1>
         </Link>
-        <p className="mt-2 text-muted-foreground">Zaloguj się do panelu pracowni albo swojego konta członka.</p>
+        <p className="mt-2 text-muted-foreground">{zakladka === "logowanie" ? "Zaloguj się do panelu pracowni albo swojego konta." : "Załóż konto pracowni albo uczestnika."}</p>
       </div>
       <Card className="w-full max-w-md">
-        <Tabs value={zakladka} onValueChange={(v) => setZakladka((v as string) ?? "logowanie")}>
-          <CardHeader>
-            <TabsList className="w-full">
-              <TabsTrigger value="logowanie" className="flex-1">
-                <LogIn className="size-4" /> Logowanie
-              </TabsTrigger>
-              <TabsTrigger value="rejestracja" className="flex-1">
-                <UserPlus className="size-4" /> Rejestracja
-              </TabsTrigger>
-            </TabsList>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <TabsContent value="rejestracja" className="space-y-4">
+        <CardContent className="space-y-4">
+          {zakladka === "rejestracja" && (
+            <>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -257,24 +247,26 @@ export default function Logowanie() {
                   />
                 </div>
               )}
-            </TabsContent>
-            <div className="space-y-2">
-              <Label htmlFor="email">E-mail</Label>
-              <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ty@przyklad.pl" />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="haslo">Hasło</Label>
-              <Input
-                id="haslo"
-                type="password"
-                value={haslo}
-                onChange={(e) => setHaslo(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && zaloguj()}
-              />
-            </div>
-            {blad && <p className="text-sm font-medium text-red-700">{blad}</p>}
-            {info && <p className="text-sm font-medium text-green-700">{info}</p>}
-            <TabsContent value="logowanie" className="space-y-3">
+            </>
+          )}
+          <div className="space-y-2">
+            <Label htmlFor="email">E-mail</Label>
+            <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ty@przyklad.pl" />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="haslo">Hasło</Label>
+            <Input
+              id="haslo"
+              type="password"
+              value={haslo}
+              onChange={(e) => setHaslo(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && (zakladka === "logowanie" ? zaloguj() : zarejestruj())}
+            />
+          </div>
+          {blad && <p className="text-sm font-medium text-red-700">{blad}</p>}
+          {info && <p className="text-sm font-medium text-green-700">{info}</p>}
+          {zakladka === "logowanie" ? (
+            <>
               <Button className="w-full" size="lg" onClick={zaloguj} disabled={wToku || !email || !haslo}>
                 {wToku ? "Logowanie…" : "Zaloguj się"}
               </Button>
@@ -285,8 +277,20 @@ export default function Logowanie() {
               >
                 Nie pamiętasz hasła?
               </button>
-            </TabsContent>
-            <TabsContent value="rejestracja" className="space-y-4">
+              <div className="border-t pt-4 text-center">
+                <p className="text-sm text-muted-foreground">Nie masz konta?</p>
+                <Button
+                  variant="outline"
+                  className="mt-3 w-full"
+                  size="lg"
+                  onClick={() => { setZakladka("rejestracja"); setBlad(""); setInfo(""); }}
+                >
+                  Zarejestruj się
+                </Button>
+              </div>
+            </>
+          ) : (
+            <>
               <label className="flex items-start gap-2 text-sm text-muted-foreground">
                 <Checkbox checked={zgoda} onCheckedChange={(v) => setZgoda(!!v)} className="mt-0.5" />
                 <span>
@@ -297,9 +301,20 @@ export default function Logowanie() {
               <Button className="w-full" size="lg" onClick={zarejestruj} disabled={wToku || !email || !haslo}>
                 {wToku ? "Tworzenie konta…" : "Utwórz konto"}
               </Button>
-            </TabsContent>
-          </CardContent>
-        </Tabs>
+              <div className="border-t pt-4 text-center">
+                <p className="text-sm text-muted-foreground">Masz już konto?</p>
+                <Button
+                  variant="outline"
+                  className="mt-3 w-full"
+                  size="lg"
+                  onClick={() => { setZakladka("logowanie"); setBlad(""); setInfo(""); }}
+                >
+                  Zaloguj się
+                </Button>
+              </div>
+            </>
+          )}
+        </CardContent>
       </Card>
     </div>
   );

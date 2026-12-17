@@ -1,17 +1,17 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight, BellRing, Boxes, CalendarDays, Flame, GraduationCap, History,
-  Images, LinkIcon, LogIn, Receipt, Scale, Users2, Wallet,
+  Images, LinkIcon, Receipt, Scale, Users2, Wallet, Warehouse,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { StatusBadge } from "@/components/status-badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { NaglowekMarketing, StopkaMarketing } from "@/components/marketing";
 
 const FUNKCJE = [
   { icon: Flame, tytul: "Kolejka wypałów", opis: "Zgłoszenia członków wpadają same. Statusy od „przyjęte” po „rozliczone”, terminy, ASAP i widok kafelków ze zdjęciami prac." },
@@ -43,9 +43,39 @@ const MOCK_WYPALY = [
   { praca: "Wazon karbowany", kto: "Jagoda", status: "zaplanowane", cena: "18,20 zł" },
 ];
 
+function useOdsloniecie<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [widac, setWidac] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => { if (e.isIntersecting) { setWidac(true); io.disconnect(); } },
+      { threshold: 0.25 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return { ref, widac };
+}
+
+function Przeplyw({ tam, powrot }: { tam: string; powrot: string }) {
+  return (
+    <div className="flex items-center gap-3 md:flex-1 md:flex-col md:gap-1.5 md:px-2">
+      <span className="order-1 w-28 text-right text-xs text-muted-foreground md:order-none md:w-auto md:text-center">{tam}</span>
+      <div className="linia-przeplywu order-2 h-16 w-px self-center bg-border md:order-none md:h-px md:w-full">
+        <span className="kropka-przeplywu tam" />
+        <span className="kropka-przeplywu powrot" />
+      </div>
+      <span className="order-3 w-28 text-xs text-muted-foreground md:order-none md:w-auto md:text-center">{powrot}</span>
+    </div>
+  );
+}
+
 export default function Home() {
   const { sesja, profil, laduje } = useAuth();
   const router = useRouter();
+  const listaCzlonkow = useOdsloniecie<HTMLUListElement>();
 
   useEffect(() => {
     if (!laduje && sesja && profil) {
@@ -55,39 +85,18 @@ export default function Home() {
 
   return (
     <div className="flex flex-1 flex-col">
-      {/* Nawigacja */}
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur">
-        <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-6 px-4">
-          <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
-            <span className="size-6 rounded-full bg-primary" /> Panel Ceramika
-          </Link>
-          <nav className="hidden items-center gap-5 text-sm text-muted-foreground md:flex">
-            <a href="#funkcje" className="transition-colors hover:text-foreground">Funkcje</a>
-            <a href="#czlonkowie" className="transition-colors hover:text-foreground">Dla członków</a>
-            <a href="#start" className="transition-colors hover:text-foreground">Jak zacząć</a>
-          </nav>
-          <div className="ml-auto flex items-center gap-2">
-            <Button render={<Link href="/logowanie/" />} nativeButton={false} variant="ghost">
-              <LogIn className="size-4" /> Zaloguj się
-            </Button>
-            <Button render={<Link href="/logowanie/?rejestracja=1" />} nativeButton={false}>
-              Załóż konto
-            </Button>
-          </div>
-        </div>
-      </header>
+      <NaglowekMarketing />
 
       {/* Hero */}
       <section className="border-b bg-gradient-to-b from-secondary/50 to-background">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-16 md:py-24 lg:grid-cols-2">
           <div className="animate-in fade-in-0 slide-in-from-bottom-4 duration-700">
-            <Badge variant="outline" className="mb-4">Pilotaż z prawdziwymi pracowniami, bez opłat</Badge>
             <h1 className="text-4xl font-semibold tracking-tight text-balance md:text-5xl">
               Pracownia ceramiczna bez zeszytu, karteczek i arkuszy
             </h1>
             <p className="mt-4 max-w-xl text-lg text-muted-foreground">
-              Panel Ceramika łączy pracownię z jej członkami: kolejka wypałów, rozliczenia za kilogram,
-              magazyn szkliw, kursy i warsztaty. Wszystko w jednym miejscu, na żywo.
+              Nikt nic nie przepisuje: zgłoszenia, rachunki i rozchód szkliw liczą się same,
+              a pracownia i uczestnicy patrzą na te same dane, na żywo.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Button render={<Link href="/logowanie/?rejestracja=1&typ=pracownia" />} nativeButton={false} size="lg">
@@ -109,7 +118,7 @@ export default function Home() {
               </div>
               <ul className="divide-y">
                 {MOCK_WYPALY.map((w) => (
-                  <li key={w.praca} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-secondary/40">
+                  <li key={w.praca} className="flex items-center gap-3 px-4 py-3">
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-medium">{w.praca}</div>
                       <div className="text-xs text-muted-foreground">{w.kto}</div>
@@ -128,14 +137,39 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Jak to się łączy (diagram) */}
+      <section className="mx-auto w-full max-w-6xl px-4 py-16 md:py-20">
+        <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">Jedno miejsce, dwie strony</h2>
+        <p className="mt-2 max-w-2xl text-muted-foreground">Panel łączy to, co robią członkowie, z tym, co dzieje się w pracowni.</p>
+        <div className="mt-8 flex flex-col items-stretch gap-4 md:flex-row md:items-center">
+          <div className="rounded-lg border bg-background p-5 md:w-56">
+            <div className="mb-2 flex size-10 items-center justify-center rounded-full bg-secondary"><Users2 className="size-5" /></div>
+            <h3 className="font-semibold">Członkowie</h3>
+            <p className="mt-1 text-sm text-muted-foreground">Zgłaszają prace, zapisują się na warsztaty, wrzucają zdjęcia.</p>
+          </div>
+          <Przeplyw tam="zgłoszenia prac" powrot="statusy i rachunki" />
+          <div className="rounded-lg bg-primary p-5 text-primary-foreground shadow-lg md:w-56">
+            <div className="mb-2 flex size-10 items-center justify-center rounded-full bg-primary-foreground/15"><span className="size-4 rounded-full bg-primary-foreground" /></div>
+            <h3 className="font-semibold">Panel Ceramika</h3>
+            <p className="mt-1 text-sm text-primary-foreground/80">Liczy rachunki, pilnuje kolejki i magazynu, zapisuje historię.</p>
+          </div>
+          <Przeplyw tam="kolejka do pieca" powrot="zmiany statusów" />
+          <div className="rounded-lg border bg-background p-5 md:w-56">
+            <div className="mb-2 flex size-10 items-center justify-center rounded-full bg-secondary"><Warehouse className="size-5" /></div>
+            <h3 className="font-semibold">Pracownia</h3>
+            <p className="mt-1 text-sm text-muted-foreground">Planuje wypały, odhacza odbiory, widzi rozchód szkliw.</p>
+          </div>
+        </div>
+      </section>
+
       {/* Funkcje */}
-      <section id="funkcje" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-16 md:py-20">
+      <section id="funkcje" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 pb-16 md:pb-20">
         <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">Wszystko, co dzieje się w pracowni</h2>
         <p className="mt-2 max-w-2xl text-muted-foreground">Od przyjęcia pracy do rozliczenia, bez przepisywania między zeszytem, Messengerem i Excelem.</p>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FUNKCJE.map((f) => (
-            <Card key={f.tytul} className="transition-all hover:-translate-y-0.5 hover:shadow-md">
-              <CardContent className="pt-6">
+            <Card key={f.tytul}>
+              <CardContent>
                 <div className="mb-3 flex size-10 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
                   <f.icon className="size-5" />
                 </div>
@@ -156,13 +190,17 @@ export default function Home() {
               Każda osoba z pracowni ma własne konto: wie, co się dzieje z jej pracą, ile zapłaci i kiedy odebrać,
               bez dopytywania na grupie.
             </p>
-            <Button render={<Link href="/logowanie/?rejestracja=1" />} nativeButton={false} variant="outline" className="mt-6">
+            <Button render={<Link href="/logowanie/?rejestracja=1" />} nativeButton={false} variant="outline" size="lg" className="mt-6">
               <LinkIcon className="size-4" /> Dołącz z kodem zaproszenia
             </Button>
           </div>
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {DLA_CZLONKOW.map((p) => (
-              <li key={p.tekst} className="flex items-start gap-3 rounded-lg border bg-background p-3 text-sm transition-colors hover:bg-secondary/40">
+          <ul ref={listaCzlonkow.ref} className="grid gap-3 sm:grid-cols-2">
+            {DLA_CZLONKOW.map((p, i) => (
+              <li
+                key={p.tekst}
+                className={`flex items-start gap-3 rounded-lg border bg-background p-3 text-sm transition-all duration-500 ${listaCzlonkow.widac ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`}
+                style={{ transitionDelay: `${i * 90}ms` }}
+              >
                 <p.icon className="mt-0.5 size-4 shrink-0 text-primary" /> {p.tekst}
               </li>
             ))}
@@ -183,28 +221,19 @@ export default function Home() {
           ))}
         </div>
         <Card className="mt-10 border-primary/20 bg-secondary/40">
-          <CardContent className="flex flex-col items-start justify-between gap-4 pt-6 sm:flex-row sm:items-center">
+          <CardContent className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <h3 className="text-lg font-semibold">Prowadzisz pracownię ceramiczną?</h3>
               <p className="text-sm text-muted-foreground">Załóż konto, ustaw cennik i zaproś członków jednym linkiem. W pilotażu bez opłat.</p>
             </div>
             <Button render={<Link href="/logowanie/?rejestracja=1&typ=pracownia" />} nativeButton={false} size="lg" className="shrink-0">
-              Załóż pracownię <ArrowRight className="size-4" />
+              Załóż darmowe konto na 31 dni! <ArrowRight className="size-4" />
             </Button>
           </CardContent>
         </Card>
       </section>
 
-      {/* Stopka */}
-      <footer className="border-t">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-muted-foreground">
-          <span className="flex items-center gap-2"><span className="size-4 rounded-full bg-primary" /> Panel Ceramika © 2026</span>
-          <nav className="flex items-center gap-4">
-            <Link href="/prywatnosc/" className="transition-colors hover:text-foreground">Prywatność</Link>
-            <Link href="/logowanie/" className="transition-colors hover:text-foreground">Logowanie</Link>
-          </nav>
-        </div>
-      </footer>
+      <StopkaMarketing />
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Flame, ClipboardList, Users, Users2, Package, Palette, BookOpen, BadgeDollarSign, CalendarDays, Upload } from "lucide-react";
+import { LayoutDashboard, Flame, ClipboardList, Users, Users2, Package, Palette, BookOpen, BadgeDollarSign, CalendarDays, Upload, Settings } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { Chronione, useAuth } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
@@ -19,6 +19,7 @@ const nav = [
   { href: "/pracownia/zespol", label: "Zespół", icon: Users2, tylkoWlasciciel: true },
   { href: "/pracownia/cennik", label: "Cennik", icon: BadgeDollarSign },
   { href: "/pracownia/import", label: "Import danych", icon: Upload, tylkoWlasciciel: true },
+  { href: "/pracownia/ustawienia", label: "Ustawienia", icon: Settings, tylkoWlasciciel: true },
 ];
 
 function Shell({ children }: { children: React.ReactNode }) {
