@@ -226,7 +226,7 @@ export default function Wypaly() {
     ) : (
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {rows.map((w) => (
-          <Card key={w.id} className="overflow-hidden pt-0">
+          <Card key={w.id} className="overflow-hidden pt-0 transition-all hover:-translate-y-0.5 hover:shadow-md">
             {w.prace?.foto_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={w.prace.foto_url} alt={w.prace?.tytul ?? "Zdjęcie pracy"} className="aspect-video w-full object-cover" />

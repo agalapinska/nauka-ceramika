@@ -29,14 +29,19 @@ export default function Logowanie() {
   const [typKonta, setTypKonta] = useState<"czlonek" | "wlasciciel">("czlonek");
   const [kod, setKod] = useState("");
   const [nazwaPracowni, setNazwaPracowni] = useState("");
+  const [zakladka, setZakladka] = useState("logowanie");
 
-  // Link zaproszenia od pracowni: /logowanie/?kod=XXXXXXXX
+  // Linki ze strony głównej i zaproszenia: ?rejestracja=1, ?typ=pracownia, ?kod=XXXXXXXX
   useEffect(() => {
-    const k = new URLSearchParams(window.location.search).get("kod");
+    const p = new URLSearchParams(window.location.search);
+    const k = p.get("kod");
     if (k) {
       setKod(k.toUpperCase());
       setTypKonta("czlonek");
+      setZakladka("rejestracja");
     }
+    if (p.get("rejestracja")) setZakladka("rejestracja");
+    if (p.get("typ") === "pracownia") setTypKonta("wlasciciel");
   }, []);
 
   async function wyslijReset() {
@@ -178,12 +183,14 @@ export default function Logowanie() {
     <div className="relative flex flex-1 flex-col items-center justify-center px-4 py-12">
       <IkonaMotywu className="absolute right-4 top-4" />
       <div className="mb-8 text-center">
-        <div className="mx-auto mb-4 size-14 rounded-full bg-primary" />
-        <h1 className="text-3xl font-semibold tracking-tight">Panel Ceramika</h1>
+        <Link href="/" className="group inline-block">
+          <div className="mx-auto mb-4 size-14 rounded-full bg-primary transition-transform group-hover:scale-105" />
+          <h1 className="text-3xl font-semibold tracking-tight">Panel Ceramika</h1>
+        </Link>
         <p className="mt-2 text-muted-foreground">Zaloguj się do panelu pracowni albo swojego konta członka.</p>
       </div>
       <Card className="w-full max-w-md">
-        <Tabs defaultValue="logowanie">
+        <Tabs value={zakladka} onValueChange={(v) => setZakladka((v as string) ?? "logowanie")}>
           <CardHeader>
             <TabsList className="w-full">
               <TabsTrigger value="logowanie" className="flex-1">
