@@ -45,6 +45,8 @@ export type Cennik = {
   szkliwny_kg: number;
   asap_procent: number;
   limit_polki_dni: number;
+  /** Średnie zużycie szkliwa pracowni w g na kg gliny; 0 = ryczałt „1 porcja za szkliwo”. */
+  szkliwo_g_kg: number;
 };
 
 export type SzkliwoCennik = {

@@ -20,7 +20,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth";
 import { wgrajZdjecie } from "@/lib/storage";
-import { progresWypalu, rachunekZPrac, terminDomyslny } from "@/lib/rachunek";
+import { kosztSzkliw, progresWypalu, rachunekZPrac, terminDomyslny } from "@/lib/rachunek";
 import type { Cennik, Oplata, Praca, SzkliwoCennik, Wypal } from "@/lib/types";
 
 const CO = ["kubek", "miseczka", "misa", "talerz", "wazon", "doniczka", "inne"];
@@ -156,7 +156,8 @@ export default function MojePrace() {
   const asapM = cennik ? 1 + cennik.asap_procent / 100 : 1;
   const koszt1 = cennik ? Number(f1.kg) * cennik.biskwit_kg * (f1.asap ? asapM : 1) : 0;
   const koszt2 = cennik
-    ? Number(f2.kg) * cennik.szkliwny_kg * (f2.asap ? asapM : 1) + (f2.wlasne ? 0 : f2.szkliwa.reduce((s, n) => s + (szkliwa.find((x) => x.nazwa === n)?.cena ?? 0), 0))
+    ? Number(f2.kg) * cennik.szkliwny_kg * (f2.asap ? asapM : 1) +
+      kosztSzkliw(Number(f2.kg) || 0, f2.szkliwa, f2.wlasne, cennik, szkliwa).reduce((s, x) => s + x.kwota, 0)
     : 0;
 
   async function wstawDoPieca() {

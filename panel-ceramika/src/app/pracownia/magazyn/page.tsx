@@ -19,7 +19,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/lib/supabase";
-import type { PozycjaMagazynu, Przeglad } from "@/lib/types";
+import type { Cennik, PozycjaMagazynu, Przeglad } from "@/lib/types";
 
 const DZIS = new Date().toISOString().slice(0, 10);
 const CYKL_PRZEGLADU_DNI = 14;
@@ -36,18 +36,24 @@ export default function Magazyn() {
   const [loading, setLoading] = useState(true);
   const [magazyn, setMagazyn] = useState<PozycjaMagazynu[]>([]);
   const [przeglady, setPrzeglady] = useState<Przeglad[]>([]);
+  const [cennik, setCennik] = useState<Cennik | null>(null);
+  const [wypalySzkliwne, setWypalySzkliwne] = useState<{ kg: number; szkliwa: string[]; data: string }[]>([]);
   const [open, setOpen] = useState(false);
   const [formStany, setFormStany] = useState<Record<string, string>>({});
   const [dodajOpen, setDodajOpen] = useState(false);
   const [formPozycji, setFormPozycji] = useState(pustaPozycja);
 
   async function wczytaj() {
-    const [m, p] = await Promise.all([
+    const [m, p, c, w] = await Promise.all([
       supabase.from("magazyn").select("*").order("nazwa"),
       supabase.from("przeglady").select("*").order("data"),
+      supabase.from("cennik").select("*").limit(1).single(),
+      supabase.from("wypaly").select("kg, szkliwa, data").eq("etap", 2).eq("wlasne_szkliwa", false),
     ]);
     setMagazyn(m.data ?? []);
     setPrzeglady((p.data as Przeglad[]) ?? []);
+    setCennik(c.data ?? null);
+    setWypalySzkliwne((w.data as { kg: number; szkliwa: string[]; data: string }[]) ?? []);
     setLoading(false);
   }
   useEffect(() => { wczytaj(); }, []);
@@ -188,6 +194,25 @@ export default function Magazyn() {
 
   if (loading) return <SkeletonKart ile={4} />;
 
+  /** Szacowany rozchód konkretnych szkliw z wypałów: kg pracy x (g/kg z cennika), dzielone równo między wybrane szkliwa. */
+  const gNaKg = cennik?.szkliwo_g_kg ?? 0;
+  const od30 = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+  const zuzycieSzkliw = (() => {
+    if (gNaKg <= 0) return [];
+    const acc = new Map<string, { total: number; m30: number }>();
+    for (const w of wypalySzkliwne) {
+      if (!w.szkliwa?.length) continue;
+      const g = (w.kg * gNaKg) / w.szkliwa.length;
+      for (const n of w.szkliwa) {
+        const e = acc.get(n) ?? { total: 0, m30: 0 };
+        e.total += g;
+        if (w.data >= od30) e.m30 += g;
+        acc.set(n, e);
+      }
+    }
+    return [...acc.entries()].map(([nazwa, v]) => ({ nazwa, ...v })).sort((a, b) => b.m30 - a.m30 || b.total - a.total);
+  })();
+
   return (
     <>
       <PageHeader
@@ -286,6 +311,42 @@ export default function Magazyn() {
         </TabsContent>
 
         <TabsContent value="staty">
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle className="text-base">Rozchód szkliw z wypałów</CardTitle>
+              <CardDescription>
+                {gNaKg > 0
+                  ? `Szacunek: waga pracy × ${gNaKg} g/kg (ustawienie w Cenniku), dzielony równo między szkliwa wybrane przy wypale.`
+                  : "Ustaw „Zużycie szkliwa (g na kg gliny)” w Cenniku, a pokażemy, ile którego szkliwa schodzi na wypały."}
+              </CardDescription>
+            </CardHeader>
+            {gNaKg > 0 && (
+              <CardContent className="p-0">
+                {zuzycieSzkliw.length === 0 ? (
+                  <p className="px-6 pb-6 text-sm text-muted-foreground">Jeszcze żaden wypał szkliwny nie użył szkliw pracowni.</p>
+                ) : (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Szkliwo</TableHead>
+                        <TableHead className="text-right">Ostatnie 30 dni</TableHead>
+                        <TableHead className="text-right">Łącznie</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {zuzycieSzkliw.map((z) => (
+                        <TableRow key={z.nazwa}>
+                          <TableCell className="font-medium">{z.nazwa}</TableCell>
+                          <TableCell className="text-right">≈{Math.round(z.m30)} g</TableCell>
+                          <TableCell className="text-right text-muted-foreground">≈{Math.round(z.total)} g</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                )}
+              </CardContent>
+            )}
+          </Card>
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Zużycie między przeglądami</CardTitle>

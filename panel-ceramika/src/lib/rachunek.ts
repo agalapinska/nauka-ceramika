@@ -11,6 +11,46 @@ export type PozycjaRachunku = {
   oplacone: boolean;
 };
 
+export type KosztSzkliwa = {
+  nazwa: string;
+  /** Szacowane zużycie w g (≈ml); null przy naliczaniu ryczałtem za porcję. */
+  gram: number | null;
+  kwota: number;
+  opisIlosci: string;
+};
+
+/**
+ * Koszt szkliw pracowni dla 2. wypału. Gdy w cenniku ustawiono zużycie (g/kg gliny),
+ * zużycie = kg pracy × stawka, dzielone równo między wybrane szkliwa, a cena liczona
+ * proporcjonalnie do porcji (1 g ≈ 1 ml). Przy zużyciu 0 — ryczałt: 1 porcja za szkliwo.
+ */
+export function kosztSzkliw(
+  kg: number,
+  nazwy: string[],
+  wlasne: boolean,
+  c: Cennik,
+  szkliwaCennik: SzkliwoCennik[]
+): KosztSzkliwa[] {
+  if (wlasne || nazwy.length === 0) return [];
+  const r: KosztSzkliwa[] = [];
+  for (const nazwa of nazwy) {
+    const sz = szkliwaCennik.find((x) => x.nazwa === nazwa);
+    if (!sz) continue;
+    if (c.szkliwo_g_kg > 0 && sz.porcja > 0) {
+      const gram = (kg * c.szkliwo_g_kg) / nazwy.length;
+      r.push({
+        nazwa,
+        gram,
+        kwota: +((gram / sz.porcja) * sz.cena).toFixed(2),
+        opisIlosci: `≈${Math.round(gram)} g × ${sz.cena} zł/${sz.porcja} ${sz.jednostka}`,
+      });
+    } else {
+      r.push({ nazwa, gram: null, kwota: sz.cena, opisIlosci: `1 porcja (${sz.porcja} ${sz.jednostka})` });
+    }
+  }
+  return r;
+}
+
 /** Rachunek wyliczany z prac i wypałów: glina pracowni, 1. wypał, 2. wypał + szkliwa pracowni, dopłata ASAP. */
 export function rachunekZPrac(
   prace: Praca[],
@@ -49,21 +89,18 @@ export function rachunekZPrac(
         oplacone: oplacone.has(klucz),
       });
       if (w.etap === 2 && !w.wlasne_szkliwa) {
-        for (const nazwa of w.szkliwa) {
-          const sz = szkliwaCennik.find((x) => x.nazwa === nazwa);
-          if (sz) {
-            const k = `S-${w.id}-${nazwa}`;
-            r.push({
-              id: k,
-              pracaId: p.id,
-              praca: p.tytul,
-              data: w.data,
-              opis: `Szkliwo pracowni: ${nazwa}`,
-              ilosc: `1 porcja (${sz.porcja} ${sz.jednostka})`,
-              kwota: sz.cena,
-              oplacone: oplacone.has(k),
-            });
-          }
+        for (const sz of kosztSzkliw(w.kg, w.szkliwa, false, c, szkliwaCennik)) {
+          const k = `S-${w.id}-${sz.nazwa}`;
+          r.push({
+            id: k,
+            pracaId: p.id,
+            praca: p.tytul,
+            data: w.data,
+            opis: `Szkliwo pracowni: ${sz.nazwa}`,
+            ilosc: sz.opisIlosci,
+            kwota: sz.kwota,
+            oplacone: oplacone.has(k),
+          });
         }
       }
     }

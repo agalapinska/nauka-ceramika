@@ -17,6 +17,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/lib/supabase";
+import { kosztSzkliw } from "@/lib/rachunek";
 import type { Cennik as CennikRow, SzkliwoCennik } from "@/lib/types";
 
 const pusteSzkliwo = { nazwa: "", typ: "fluidowe", porcja: "100", jednostka: "ml", cena: "8" };
@@ -52,6 +53,7 @@ export default function Cennik() {
       szkliwny_kg: c.szkliwny_kg,
       asap_procent: c.asap_procent,
       limit_polki_dni: c.limit_polki_dni,
+      szkliwo_g_kg: c.szkliwo_g_kg,
     }).eq("id", c.id);
     await Promise.all(szkliwa.map((s) => supabase.from("szkliwa_cennik").update({ cena: s.cena, aktywne: s.aktywne }).eq("id", s.id)));
     setZapisano(true);
@@ -81,7 +83,7 @@ export default function Cennik() {
 
   if (loading || !c) return <SkeletonTabeli wiersze={5} />;
 
-  const pole = (label: string, key: "glina_kg" | "biskwit_kg" | "szkliwny_kg" | "asap_procent" | "limit_polki_dni", suffix: string) => (
+  const pole = (label: string, key: "glina_kg" | "biskwit_kg" | "szkliwny_kg" | "asap_procent" | "limit_polki_dni" | "szkliwo_g_kg", suffix: string) => (
     <div className="grid gap-2">
       <Label htmlFor={key}>{label}</Label>
       <div className="flex items-center gap-2">
@@ -90,7 +92,8 @@ export default function Cennik() {
       </div>
     </div>
   );
-  const przyklad = 0.55 * c.biskwit_kg + 0.5 * c.szkliwny_kg + (szkliwa[0]?.cena ?? 8);
+  const szkliwoPrzyklad = szkliwa[0] ? kosztSzkliw(0.5, [szkliwa[0].nazwa], false, c, szkliwa).reduce((s, x) => s + x.kwota, 0) : 8;
+  const przyklad = 0.55 * c.biskwit_kg + 0.5 * c.szkliwny_kg + szkliwoPrzyklad;
 
   return (
     <>
@@ -108,8 +111,9 @@ export default function Cennik() {
             {pole("2. wypał — szkliwny (1050 °C)", "szkliwny_kg", "zł / kg")}
             {pole("Dopłata ASAP", "asap_procent", "% do stawki wypału")}
             {pole("Limit leżenia na półce", "limit_polki_dni", "dni od gotowości")}
+            {pole("Zużycie szkliwa", "szkliwo_g_kg", "g szkliwa na kg gliny (0 = ryczałt: 1 porcja za szkliwo)")}
             <div className="grid gap-2 sm:col-span-2 border bg-secondary p-3 text-sm">
-              Przykład: kubek 0,55 kg biskwit + 0,5 kg szkliwny + 1 porcja szkliwa = <span className="font-semibold">{przyklad.toFixed(2).replace(".", ",")} zł</span>
+              Przykład: kubek 0,55 kg biskwit + 0,5 kg szkliwny + szkliwo pracowni = <span className="font-semibold">{przyklad.toFixed(2).replace(".", ",")} zł</span>
             </div>
           </CardContent>
         </Card>
@@ -117,7 +121,7 @@ export default function Cennik() {
           <CardHeader className="flex flex-row items-start justify-between">
             <div>
               <CardTitle className="text-base">Szkliwa pracowni</CardTitle>
-              <CardDescription>Cena za porcję. Własne szkliwa członków są bezpłatne.</CardDescription>
+              <CardDescription>Cena za porcję. Przy ustawionym zużyciu g/kg naliczamy proporcjonalnie do wagi pracy. Własne szkliwa członków są bezpłatne.</CardDescription>
             </div>
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger render={<Button size="icon" variant="outline" aria-label="Dodaj szkliwo" />}><Plus className="size-4" /></DialogTrigger>
