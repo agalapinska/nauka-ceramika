@@ -19,10 +19,16 @@ export type KosztSzkliwa = {
   opisIlosci: string;
 };
 
+/** Stawka zużycia szkliwa w g na kg gliny: własna szkliwa, a gdy jej brak, domyślna z cennika. */
+export function stawkaSzkliwa(sz: SzkliwoCennik, c: Cennik) {
+  return sz.zuzycie_g_kg > 0 ? sz.zuzycie_g_kg : c.szkliwo_g_kg;
+}
+
 /**
- * Koszt szkliw pracowni dla 2. wypału. Gdy w cenniku ustawiono zużycie (g/kg gliny),
- * zużycie = kg pracy × stawka, dzielone równo między wybrane szkliwa, a cena liczona
- * proporcjonalnie do porcji (1 g ≈ 1 ml). Przy zużyciu 0, ryczałt: 1 porcja za szkliwo.
+ * Koszt szkliw pracowni dla 2. wypału, liczony osobno dla każdego szkliwa:
+ * zużycie = kg pracy × stawka tego szkliwa (g/kg gliny; liczba warstw siedzi w stawce),
+ * cena proporcjonalnie do porcji (1 g ≈ 1 ml). Szkliwo bez stawki (własnej i domyślnej):
+ * ryczałt 1 porcja.
  */
 export function kosztSzkliw(
   kg: number,
@@ -36,8 +42,9 @@ export function kosztSzkliw(
   for (const nazwa of nazwy) {
     const sz = szkliwaCennik.find((x) => x.nazwa === nazwa);
     if (!sz) continue;
-    if (c.szkliwo_g_kg > 0 && sz.porcja > 0) {
-      const gram = (kg * c.szkliwo_g_kg) / nazwy.length;
+    const stawka = stawkaSzkliwa(sz, c);
+    if (stawka > 0 && sz.porcja > 0) {
+      const gram = kg * stawka;
       r.push({
         nazwa,
         gram,

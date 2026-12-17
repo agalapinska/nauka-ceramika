@@ -57,6 +57,8 @@ export type SzkliwoCennik = {
   jednostka: "ml" | "g";
   cena: number;
   aktywne: boolean;
+  /** Zużycie tego szkliwa w g na kg gliny (liczba warstw w cenie); 0 = domyślna stawka z cennika. */
+  zuzycie_g_kg: number;
 };
 
 export type PozycjaMagazynu = {

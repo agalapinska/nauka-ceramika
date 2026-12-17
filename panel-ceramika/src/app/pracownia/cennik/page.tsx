@@ -20,7 +20,7 @@ import { supabase } from "@/lib/supabase";
 import { kosztSzkliw } from "@/lib/rachunek";
 import type { Cennik as CennikRow, SzkliwoCennik } from "@/lib/types";
 
-const pusteSzkliwo = { nazwa: "", typ: "fluidowe", porcja: "100", jednostka: "ml", cena: "8" };
+const pusteSzkliwo = { nazwa: "", typ: "fluidowe", porcja: "100", jednostka: "ml", cena: "8", zuzycie: "0" };
 
 export default function Cennik() {
   const { profil } = useAuth();
@@ -55,7 +55,7 @@ export default function Cennik() {
       limit_polki_dni: c.limit_polki_dni,
       szkliwo_g_kg: c.szkliwo_g_kg,
     }).eq("id", c.id);
-    await Promise.all(szkliwa.map((s) => supabase.from("szkliwa_cennik").update({ cena: s.cena, aktywne: s.aktywne }).eq("id", s.id)));
+    await Promise.all(szkliwa.map((s) => supabase.from("szkliwa_cennik").update({ cena: s.cena, aktywne: s.aktywne, zuzycie_g_kg: s.zuzycie_g_kg }).eq("id", s.id)));
     setZapisano(true);
     pokaz("Zapisano");
   }
@@ -68,6 +68,7 @@ export default function Cennik() {
       porcja: Number(formSzkliwa.porcja) || 0,
       jednostka: formSzkliwa.jednostka,
       cena: Number(formSzkliwa.cena) || 0,
+      zuzycie_g_kg: Number(formSzkliwa.zuzycie) || 0,
       aktywne: true,
     });
     setOpen(false);
@@ -111,7 +112,7 @@ export default function Cennik() {
             {pole("2. wypał: szkliwny (1050 °C)", "szkliwny_kg", "zł / kg")}
             {pole("Dopłata ASAP", "asap_procent", "% do stawki wypału")}
             {pole("Limit leżenia na półce", "limit_polki_dni", "dni od gotowości")}
-            {pole("Zużycie szkliwa", "szkliwo_g_kg", "g szkliwa na kg gliny (0 = ryczałt: 1 porcja za szkliwo)")}
+            {pole("Domyślne zużycie szkliwa", "szkliwo_g_kg", "g na kg gliny, gdy szkliwo nie ma własnej stawki (0 = ryczałt za porcję)")}
             <div className="grid gap-2 sm:col-span-2 border bg-secondary p-3 text-sm">
               Przykład: kubek 0,55 kg biskwit + 0,5 kg szkliwny + szkliwo pracowni = <span className="font-semibold">{przyklad.toFixed(2).replace(".", ",")} zł</span>
             </div>
@@ -121,7 +122,7 @@ export default function Cennik() {
           <CardHeader className="flex flex-row items-start justify-between">
             <div>
               <CardTitle className="text-base">Szkliwa pracowni</CardTitle>
-              <CardDescription>Cena za porcję. Przy ustawionym zużyciu g/kg naliczamy proporcjonalnie do wagi pracy. Własne szkliwa członków są bezpłatne.</CardDescription>
+              <CardDescription>Każde szkliwo ma własną stawkę zużycia (g na kg gliny), bo liczba warstw bywa różna. Koszt liczymy z wagi pracy. Własne szkliwa członków są bezpłatne.</CardDescription>
             </div>
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger render={<Button size="icon" variant="outline" aria-label="Dodaj szkliwo" />}><Plus className="size-4" /></DialogTrigger>
@@ -158,6 +159,11 @@ export default function Cennik() {
                       <Input id="scena" type="number" value={formSzkliwa.cena} onChange={(e) => setFormSzkliwa({ ...formSzkliwa, cena: e.target.value })} />
                     </div>
                   </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="szuzycie">Zużycie (g na kg gliny)</Label>
+                    <Input id="szuzycie" type="number" value={formSzkliwa.zuzycie} onChange={(e) => setFormSzkliwa({ ...formSzkliwa, zuzycie: e.target.value })} />
+                    <p className="text-xs text-muted-foreground">Uwzględnij liczbę warstw. 0 = stawka domyślna z cennika, a bez niej ryczałt za porcję.</p>
+                  </div>
                 </div>
                 <DialogFooter>
                   <Button variant="outline" onClick={() => setOpen(false)}>Anuluj</Button>
@@ -168,7 +174,7 @@ export default function Cennik() {
           </CardHeader>
           <CardContent className="p-0">
             <Table>
-              <TableHeader><TableRow><TableHead>Szkliwo</TableHead><TableHead>Porcja</TableHead><TableHead className="text-right">Cena</TableHead><TableHead className="text-center">Akt.</TableHead><TableHead /></TableRow></TableHeader>
+              <TableHeader><TableRow><TableHead>Szkliwo</TableHead><TableHead>Porcja</TableHead><TableHead className="text-right">Cena</TableHead><TableHead className="text-right">Zużycie g/kg</TableHead><TableHead className="text-center">Akt.</TableHead><TableHead /></TableRow></TableHeader>
               <TableBody>
                 {szkliwa.map((s, i) => (
                   <TableRow key={s.id}>
@@ -177,13 +183,16 @@ export default function Cennik() {
                     <TableCell className="text-right">
                       <Input type="number" className="ml-auto h-8 w-20 text-right" value={s.cena} onChange={(e) => { const sz = [...szkliwa]; sz[i] = { ...s, cena: Number(e.target.value) }; setSzkliwa(sz); setZapisano(false); }} />
                     </TableCell>
+                    <TableCell className="text-right">
+                      <Input type="number" className="ml-auto h-8 w-20 text-right" value={s.zuzycie_g_kg} onChange={(e) => { const sz = [...szkliwa]; sz[i] = { ...s, zuzycie_g_kg: Number(e.target.value) }; setSzkliwa(sz); setZapisano(false); }} />
+                    </TableCell>
                     <TableCell className="text-center">
                       <Checkbox checked={s.aktywne} onCheckedChange={(v) => { const sz = [...szkliwa]; sz[i] = { ...s, aktywne: !!v }; setSzkliwa(sz); setZapisano(false); }} />
                     </TableCell>
                     <TableCell><Button size="icon" variant="ghost" aria-label="Usuń" onClick={() => usunSzkliwo(s)}><Trash2 className="size-4" /></Button></TableCell>
                   </TableRow>
                 ))}
-                {szkliwa.length === 0 && <TableRow><TableCell colSpan={5} className="py-6 text-center text-muted-foreground">Brak szkliw w cenniku.</TableCell></TableRow>}
+                {szkliwa.length === 0 && <TableRow><TableCell colSpan={6} className="py-6 text-center text-muted-foreground">Brak szkliw w cenniku.</TableCell></TableRow>}
               </TableBody>
             </Table>
           </CardContent>
