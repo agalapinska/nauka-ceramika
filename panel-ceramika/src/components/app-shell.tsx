@@ -123,7 +123,7 @@ export function AppShell({ nav, rola, uzytkownik, liczniki, children }: Props) {
           <span className="font-semibold">Panel Ceramika</span>
           <Badge variant="secondary">{rola}</Badge>
         </header>
-        <main className="flex-1 p-4 md:p-8">{children}</main>
+        <main className="flex-1 p-4 pb-16 md:p-10">{children}</main>
       </div>
     </div>
   );
@@ -131,7 +131,7 @@ export function AppShell({ nav, rola, uzytkownik, liczniki, children }: Props) {
 
 export function PageHeader({ title, description, action }: { title: string; description?: string; action?: React.ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}

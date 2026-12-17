@@ -5,37 +5,18 @@ import { Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
-function czyCiemny(motyw: string | null) {
-  if (motyw === "ciemny") return true;
-  if (motyw === "jasny") return false;
-  return typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches;
-}
-
-function zastosuj(motyw: string | null) {
-  document.documentElement.classList.toggle("dark", czyCiemny(motyw));
-}
-
+// Domyślny motyw to jasny; ciemny włącza się tylko świadomym wyborem (zapis w localStorage).
 export function useMotyw() {
   const [ciemny, setCiemny] = useState(false);
 
   useEffect(() => {
     setCiemny(document.documentElement.classList.contains("dark"));
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const naZmiane = () => {
-      const zapisany = localStorage.getItem("motyw");
-      if (!zapisany || zapisany === "system") {
-        zastosuj(zapisany);
-        setCiemny(czyCiemny(zapisany));
-      }
-    };
-    media.addEventListener("change", naZmiane);
-    return () => media.removeEventListener("change", naZmiane);
   }, []);
 
   const przelacz = useCallback(() => {
     const nowy = document.documentElement.classList.contains("dark") ? "jasny" : "ciemny";
     localStorage.setItem("motyw", nowy);
-    zastosuj(nowy);
+    document.documentElement.classList.toggle("dark", nowy === "ciemny");
     setCiemny(nowy === "ciemny");
   }, []);
 

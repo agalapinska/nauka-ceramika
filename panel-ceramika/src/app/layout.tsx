@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 // Ustawia klasę dark zanim React wystartuje — bez mignięcia jasnego tła.
-const skryptMotywu = `try{var m=localStorage.getItem("motyw");var c=m==="ciemny"||((!m||m==="system")&&matchMedia("(prefers-color-scheme: dark)").matches);if(c)document.documentElement.classList.add("dark")}catch(e){}`;
+const skryptMotywu = `try{var m=localStorage.getItem("motyw");var c=m==="ciemny";if(c)document.documentElement.classList.add("dark")}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
